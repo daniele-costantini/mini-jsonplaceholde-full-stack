@@ -172,6 +172,29 @@ form button[type="submit"] {
 #form-utente input#utente-email, 
 #form-utente button { grid-column: span 2; }
 
+.btn-secondario {
+    background: #f9f6f1;
+    color: #1e293b;
+    border: 1px solid var(--colore-bordo);
+    padding: 0.5rem 1rem;
+    border-radius: var(--raggio);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-secondario:hover {
+    background: #e2e8f0;
+}
+
+/* Allineamento bottoni nel form */
+.form-azioni {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
 /* ============================================================
    Barra di Ricerca 
    ============================================================ */

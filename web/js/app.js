@@ -1,21 +1,17 @@
 // js/app.js — Modulo principale
-//
-// Importa api.js e ui.js, gestisce navigazione, form e drill-down.
-
 import * as api from "./api.js";
 import * as ui from "./ui.js";
 
 // ============================================================
-// Stato drill-down
+// Stato dell'Applicazione
 // ============================================================
-
-let utenteSelezionato = null;   // { id, nome }
-let postSelezionato = null;     // { id, titolo }
+let utenteSelezionato = null;   // Per drill-down Post
+let postSelezionato = null;     // Per drill-down Commenti
+let utenteInModifica = null;    // Per logica Modifica (PUT)
 
 // ============================================================
 // Riferimenti DOM
 // ============================================================
-
 const sezioni = {
     utenti: document.getElementById("sezione-utenti"),
     post: document.getElementById("sezione-post"),
@@ -47,7 +43,6 @@ const titoli = {
 // ============================================================
 // Navigazione
 // ============================================================
-
 function mostraSezione(nome) {
     for (const [chiave, sezione] of Object.entries(sezioni)) {
         sezione.classList.toggle("nascosta", chiave !== nome);
@@ -80,9 +75,8 @@ navBottoni.commenti.addEventListener("click", async () => {
 });
 
 // ============================================================
-// Statistiche generali
+// Statistiche
 // ============================================================
-
 async function aggiornaStatistiche() {
     try {
         const [utenti, post, commenti] = await Promise.all([
@@ -98,13 +92,11 @@ async function aggiornaStatistiche() {
 }
 
 // ============================================================
-// Ricerca — Filtro lato client
+// Ricerca Utenti
 // ============================================================
-
 document.getElementById("ricerca-utenti").addEventListener("input", (e) => {
     const testo = e.target.value.toLowerCase();
     const cards = document.querySelectorAll("#lista-utenti .card");
-
     cards.forEach(card => {
         const contenuto = card.textContent.toLowerCase();
         card.style.display = contenuto.includes(testo) ? "" : "none";
@@ -112,7 +104,71 @@ document.getElementById("ricerca-utenti").addEventListener("input", (e) => {
 });
 
 // ============================================================
-// Caricamento dati
+// Logica Form Utente (Modifica e Creazione)
+// ============================================================
+
+function compilaFormUtente(utente) {
+    utenteInModifica = utente;
+    
+    // Popola i campi input
+    document.getElementById("utente-nome").value = utente.nome;
+    document.getElementById("utente-email").value = utente.email;
+    document.getElementById("utente-citta").value = utente.citta || "";
+    document.getElementById("utente-cf").value = utente.cf || utente.codiceFiscale || "";
+    document.getElementById("utente-sesso").value = utente.sesso || "";
+    document.getElementById("utente-nascita").value = utente.data_nascita || utente.dataNascita || "";
+    document.getElementById("utente-tel").value = utente.telefono || "";
+
+    // CORREZIONE: Punta all'ID specifico del titolo
+    document.getElementById("titolo-form-utente").textContent = `✏️ Modifica: ${utente.nome}`;
+    document.getElementById("btn-utente-submit").textContent = "Salva Modifiche";
+    document.getElementById("btn-annulla-modifica").classList.remove("nascosta");
+    
+    document.getElementById("form-utente").scrollIntoView({ behavior: 'smooth' });
+}
+
+// Funzione per tornare alla modalità creazione
+function resetFormUtente() {
+    utenteInModifica = null;
+    document.getElementById("form-utente").reset();
+    
+    // CORREZIONE: Ripristina il titolo originale
+    document.getElementById("titolo-form-utente").textContent = "👤 Nuovo Utente";
+    document.getElementById("btn-utente-submit").textContent = "Crea Utente";
+    document.getElementById("btn-annulla-modifica").classList.add("nascosta");
+}
+
+// Evento Submit aggiornato con i nomi corretti per il DB
+document.getElementById("form-utente").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    
+    const dati = { 
+        nome: document.getElementById("utente-nome").value.trim(),
+        email: document.getElementById("utente-email").value.trim(),
+        citta: document.getElementById("utente-citta").value.trim(),
+        cf: document.getElementById("utente-cf").value.trim(),            // Nome campo DB
+        sesso: document.getElementById("utente-sesso").value,           
+        data_nascita: document.getElementById("utente-nascita").value,  // Nome campo DB
+        telefono: document.getElementById("utente-tel").value.trim()    
+    };
+
+    try {
+        if (utenteInModifica) {
+            await api.aggiornaUtente(utenteInModifica.id, dati);
+        } else {
+            await api.creaUtente(dati);
+        }
+        
+        resetFormUtente();
+        await caricaUtenti();
+        await aggiornaStatistiche(); 
+    } catch (err) {
+        ui.mostraErrore(err.message, liste.utenti);
+    }
+});
+
+// ============================================================
+// Caricamento Dati e Drill-down
 // ============================================================
 
 async function caricaUtenti() {
@@ -121,6 +177,7 @@ async function caricaUtenti() {
         ui.mostraUtenti(utenti, liste.utenti, {
             onVediPost: vediPostDiUtente,
             onElimina: eliminaUtente,
+            onModifica: compilaFormUtente
         });
     } catch (err) {
         ui.mostraErrore(err.message, liste.utenti);
@@ -150,20 +207,16 @@ async function caricaCommenti(postId) {
     }
 }
 
-// ============================================================
-// Drill-down
-// ============================================================
-
+// Drill-down funzioni
 async function vediPostDiUtente(utente) {
     utenteSelezionato = { id: utente.id, nome: utente.nome };
     titoli.post.textContent = `Post di ${utente.nome}`;
     breadcrumbs.post.innerHTML = `<a id="torna-utenti">Utenti</a> &rarr; Post di ${utente.nome}`;
     document.getElementById("post-userId").value = utente.id;
 
-    document.getElementById("torna-utenti").addEventListener("click", async () => {
+    document.getElementById("torna-utenti").addEventListener("click", () => {
         utenteSelezionato = null;
         mostraSezione("utenti");
-        await caricaUtenti();
     });
 
     mostraSezione("post");
@@ -176,16 +229,9 @@ async function vediCommentiDiPost(post) {
     breadcrumbs.commenti.innerHTML = `<a id="torna-post">Post</a> &rarr; Commenti`;
     document.getElementById("commento-postId").value = post.id;
 
-    document.getElementById("torna-post").addEventListener("click", async () => {
+    document.getElementById("torna-post").addEventListener("click", () => {
         postSelezionato = null;
         mostraSezione("post");
-        if (utenteSelezionato) {
-            await caricaPost(utenteSelezionato.id);
-        } else {
-            breadcrumbs.post.innerHTML = "";
-            titoli.post.textContent = "Post";
-            await caricaPost();
-        }
     });
 
     mostraSezione("commenti");
@@ -195,108 +241,67 @@ async function vediCommentiDiPost(post) {
 // ============================================================
 // Eliminazione
 // ============================================================
-
 async function eliminaUtente(id) {
-    if (!confirm("Sei sicuro di voler eliminare questo utente?")) return;
+    if (!confirm("Sei sicuro?")) return;
     try {
         await api.eliminaUtente(id);
         await caricaUtenti();
-    } catch (err) {
-        ui.mostraErrore(err.message, liste.utenti);
-    }
+        await aggiornaStatistiche();
+    } catch (err) { ui.mostraErrore(err.message, liste.utenti); }
 }
 
 async function eliminaPost(id) {
-    if (!confirm("Sei sicuro di voler eliminare questo post?")) return;
+    if (!confirm("Sei sicuro?")) return;
     try {
         await api.eliminaPost(id);
         await caricaPost(utenteSelezionato?.id);
-    } catch (err) {
-        ui.mostraErrore(err.message, liste.post);
-    }
+    } catch (err) { ui.mostraErrore(err.message, liste.post); }
 }
 
 async function eliminaCommento(id) {
-    if (!confirm("Sei sicuro di voler eliminare questo commento?")) return;
+    if (!confirm("Sei sicuro?")) return;
     try {
         await api.eliminaCommento(id);
         await caricaCommenti(postSelezionato?.id);
-    } catch (err) {
-        ui.mostraErrore(err.message, liste.commenti);
-    }
+    } catch (err) { ui.mostraErrore(err.message, liste.commenti); }
 }
 
 // ============================================================
-// Form — Creazione
+// Form Post e Commenti
 // ============================================================
-
-
-document.getElementById("form-utente").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    
-    const nome = document.getElementById("utente-nome").value.trim();
-    const email = document.getElementById("utente-email").value.trim();
-    const citta = document.getElementById("utente-citta").value.trim();
-    const codiceFiscale = document.getElementById("utente-cf").value.trim(); 
-    const sesso = document.getElementById("utente-sesso").value;           
-    const dataNascita = document.getElementById("utente-nascita").value;   
-    const telefono = document.getElementById("utente-tel").value.trim();    
-
-    try {
-        await api.creaUtente({ 
-            nome, email, citta, codiceFiscale, sesso, dataNascita, telefono 
-        });
-        
-        e.target.reset();
-        await caricaUtenti();
-        await aggiornaStatistiche(); 
-    } catch (err) {
-        ui.mostraErrore(err.message, liste.utenti);
-    }
-});
-
 document.getElementById("form-post").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const userId = parseInt(document.getElementById("post-userId").value);
-    const titolo = document.getElementById("post-titolo").value.trim();
-    const corpo = document.getElementById("post-corpo").value.trim();
-
+    const dati = {
+        userId: parseInt(document.getElementById("post-userId").value),
+        titolo: document.getElementById("post-titolo").value.trim(),
+        corpo: document.getElementById("post-corpo").value.trim()
+    };
     try {
-        await api.creaPost({ userId, titolo, corpo });
+        await api.creaPost(dati);
         e.target.reset();
-        // Mantieni il userId pre-compilato se in drill-down
-        if (utenteSelezionato) {
-            document.getElementById("post-userId").value = utenteSelezionato.id;
-        }
+        if (utenteSelezionato) document.getElementById("post-userId").value = utenteSelezionato.id;
         await caricaPost(utenteSelezionato?.id);
-    } catch (err) {
-        ui.mostraErrore(err.message, liste.post);
-    }
+    } catch (err) { ui.mostraErrore(err.message, liste.post); }
 });
 
 document.getElementById("form-commento").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const postId = parseInt(document.getElementById("commento-postId").value);
-    const nome = document.getElementById("commento-nome").value.trim();
-    const email = document.getElementById("commento-email").value.trim();
-    const corpo = document.getElementById("commento-corpo").value.trim();
-
+    const dati = {
+        postId: parseInt(document.getElementById("commento-postId").value),
+        nome: document.getElementById("commento-nome").value.trim(),
+        email: document.getElementById("commento-email").value.trim(),
+        corpo: document.getElementById("commento-corpo").value.trim()
+    };
     try {
-        await api.creaCommento({ postId, nome, email, corpo });
+        await api.creaCommento(dati);
         e.target.reset();
-        // Mantieni il postId pre-compilato se in drill-down
-        if (postSelezionato) {
-            document.getElementById("commento-postId").value = postSelezionato.id;
-        }
+        if (postSelezionato) document.getElementById("commento-postId").value = postSelezionato.id;
         await caricaCommenti(postSelezionato?.id);
-    } catch (err) {
-        ui.mostraErrore(err.message, liste.commenti);
-    }
+    } catch (err) { ui.mostraErrore(err.message, liste.commenti); }
 });
 
-
 // ============================================================
-// Avvio — Carica la lista utenti all'apertura
+// Avvio
 // ============================================================
 aggiornaStatistiche();
 caricaUtenti();

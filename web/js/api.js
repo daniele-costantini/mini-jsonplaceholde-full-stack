@@ -39,6 +39,15 @@ export async function creaUtente(dati) {
     });
 }
 
+export async function aggiornaUtente(id, dati) {
+    return chiamataApi(`/utenti/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(dati),
+    });
+}
+
+
+
 export async function eliminaUtente(id) {
     return chiamataApi(`/utenti/${id}`, { method: "DELETE" });
 }

@@ -35,44 +35,50 @@ function mostraVuoto(contenitore, testo) {
  * @param {{ onVediPost: Function, onElimina: Function }} callbacks
  */
 export function mostraUtenti(utenti, contenitore, callbacks) {
-    pulisciContenitore(contenitore);
+    contenitore.innerHTML = "";
 
     if (utenti.length === 0) {
-        mostraVuoto(contenitore, "Nessun utente trovato");
+        contenitore.innerHTML = '<p class="vuoto">Nessun utente trovato.</p>';
         return;
     }
 
-    // Creiamo le card per ogni utente
     utenti.forEach(utente => {
         const card = document.createElement("div");
         card.className = "card";
 
-        // Template HTML con i nuovi campi
+        // NOTA: Assicurati di aggiungere il tasto "Modifica" qui sotto
         card.innerHTML = `
             <div class="card-header">
                 <h3>${utente.nome}</h3>
-                <span class="badge sesso-${utente.sesso.toLowerCase()}">${utente.sesso}</span>
+                <span class="badge sesso-${(utente.sesso || 'Altro').toLowerCase()}">${utente.sesso || '?'}</span>
             </div>
             <div class="card-body">
                 <p><strong>Email:</strong> ${utente.email}</p>
-                <p><strong>CF:</strong> <code class="cf-text">${utente.codiceFiscale}</code></p>
-                <p><strong>Città:</strong> ${utente.citta || 'Non specificata'}</p>
-                ${utente.telefono ? `<p><strong>Tel:</strong> ${utente.telefono}</p>` : ''}
-                ${utente.dataNascita ? `<p><strong>Nato il:</strong> ${new Date(utente.dataNascita).toLocaleDateString()}</p>` : ''}
+                <p><strong>CF:</strong> <span class="cf-text">${utente.codiceFiscale || utente.cf || '-'}</span></p>
+                <p><strong>Città:</strong> ${utente.citta || '-'}</p>
             </div>
             <div class="card-actions">
-                <button class="btn-vedi" data-id="${utente.id}">Vedi Post</button>
-                <button class="btn-elimina btn-danger" data-id="${utente.id}">Elimina</button>
+                <button class="btn-secondario" data-azione="modifica">Modifica</button>
+                <button class="btn-primario" data-azione="vedi-post">Vedi Post</button>
+                <button class="btn-pericolo" data-azione="elimina">Elimina</button>
             </div>
         `;
 
-        // Gestione eventi (callbacks)
-        card.querySelector(".btn-vedi").addEventListener("click", () => {
-            if (callbacks.onVediPost) callbacks.onVediPost(utente);
-        });
+        // Gestione Click sui bottoni della card
+        card.addEventListener("click", (e) => {
+            const bottone = e.target.closest("button");
+            if (!bottone) return;
 
-        card.querySelector(".btn-elimina").addEventListener("click", () => {
-            if (callbacks.onElimina) callbacks.onElimina(utente.id);
+            const azione = bottone.dataset.azione;
+
+            // Questo è il pezzo che fa scattare la funzione in app.js
+            if (azione === "modifica") {
+                callbacks.onModifica(utente);
+            } else if (azione === "vedi-post") {
+                callbacks.onVediPost(utente);
+            } else if (azione === "elimina") {
+                callbacks.onElimina(utente.id);
+            }
         });
 
         contenitore.appendChild(card);
