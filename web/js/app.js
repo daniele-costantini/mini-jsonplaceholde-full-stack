@@ -80,6 +80,20 @@ navBottoni.commenti.addEventListener("click", async () => {
 });
 
 // ============================================================
+// Ricerca — Filtro lato client
+// ============================================================
+
+document.getElementById("ricerca-utenti").addEventListener("input", (e) => {
+    const testo = e.target.value.toLowerCase();
+    const cards = document.querySelectorAll("#lista-utenti .card");
+
+    cards.forEach(card => {
+        const contenuto = card.textContent.toLowerCase();
+        card.style.display = contenuto.includes(testo) ? "" : "none";
+    });
+});
+
+// ============================================================
 // Caricamento dati
 // ============================================================
 
@@ -251,6 +265,7 @@ document.getElementById("form-commento").addEventListener("submit", async (e) =>
         ui.mostraErrore(err.message, liste.commenti);
     }
 });
+
 
 // ============================================================
 // Avvio — Carica la lista utenti all'apertura
