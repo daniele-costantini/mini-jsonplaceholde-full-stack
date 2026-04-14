@@ -80,6 +80,24 @@ navBottoni.commenti.addEventListener("click", async () => {
 });
 
 // ============================================================
+// Statistiche generali
+// ============================================================
+
+async function aggiornaStatistiche() {
+    try {
+        const [utenti, post, commenti] = await Promise.all([
+            api.ottieniUtenti(),
+            api.ottieniPost(),
+            api.ottieniCommenti()
+        ]);
+        document.getElementById("statistiche").textContent =
+            `Utenti: ${utenti.length} | Post: ${post.length} | Commenti: ${commenti.length}`;
+    } catch (err) {
+        console.error("aggiornaStatistiche:", err);
+    }
+}
+
+// ============================================================
 // Ricerca — Filtro lato client
 // ============================================================
 
@@ -270,5 +288,5 @@ document.getElementById("form-commento").addEventListener("submit", async (e) =>
 // ============================================================
 // Avvio — Carica la lista utenti all'apertura
 // ============================================================
-
+aggiornaStatistiche();
 caricaUtenti();

@@ -95,6 +95,23 @@ nav button.attivo {
 }
 
 /* ============================================================
+   Input
+   ============================================================ */
+
+#statistiche {
+    background: var(--colore-card);
+    border: 1px solid var(--colore-bordo);
+    border-radius: var(--raggio);
+    padding: 0.625rem 1rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--ombra);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--colore-testo-chiaro);
+    text-align: center;
+}
+
+/* ============================================================
    Sezioni e visibilità
    ============================================================ */
 
@@ -186,6 +203,7 @@ section h2 {
    ============================================================ */
 
 input {
+    width: 100%;
     background: var(--colore-card);
     border: 1px solid var(--colore-bordo);
     border-radius: var(--raggio);
