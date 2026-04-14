@@ -3,12 +3,12 @@
 -- Inserisce gli stessi dati che avevamo nel vecchio database.js.
 -- Viene eseguito automaticamente da Docker al primo avvio.
 
-INSERT INTO utenti (id, nome, email, citta) VALUES
-    (1, 'Mario Rossi',    'mario@email.com',  'Roma'),
-    (2, 'Luigi Verdi',    'luigi@email.com',  'Milano'),
-    (3, 'Peach Bianchi',  'peach@email.com',  'Napoli'),
-    (4, 'Toad Gialli',    'toad@email.com',   'Torino'),
-    (5, 'Bowser Neri',    'bowser@email.com', 'Firenze');
+INSERT INTO utenti (id, nome, email, codiceFiscale, sesso, dataNascita, telefono, citta) VALUES
+(1, 'Mario Rossi', 'mario@email.com', 'RSSMRA80A01H501U', 'M', '1980-01-01', '+39 333 1234567', 'Roma'),
+(2, 'Luigi Verdi', 'luigi@email.com', 'VRDLGU81A01F205X', 'M', '1981-01-01', '+39 347 1122334', 'Milano'),
+(3, 'Peach Bianchi', 'peach@email.com', 'BNCGRL90P41F839O', 'F', '1990-09-20', '+39 335 9988776', 'Napoli'),
+(4, 'Toad Gialli', 'toad@email.com', 'GLLTDO95T10L219I', 'Altro', '1995-12-10', NULL, 'Torino'),
+(5, 'Bowser Neri', 'bowser@email.com', 'NREBWS75M15H501E', 'M', '1975-08-15', '+39 06 123456', 'Firenze');
 
 INSERT INTO post (id, userId, titolo, corpo) VALUES
     (1, 1, 'Il mio primo post',          'Ciao a tutti! Questo è il mio primo post sulla piattaforma.'),

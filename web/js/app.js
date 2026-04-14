@@ -230,16 +230,26 @@ async function eliminaCommento(id) {
 // Form — Creazione
 // ============================================================
 
+
 document.getElementById("form-utente").addEventListener("submit", async (e) => {
     e.preventDefault();
+    
     const nome = document.getElementById("utente-nome").value.trim();
     const email = document.getElementById("utente-email").value.trim();
     const citta = document.getElementById("utente-citta").value.trim();
+    const codiceFiscale = document.getElementById("utente-cf").value.trim(); 
+    const sesso = document.getElementById("utente-sesso").value;           
+    const dataNascita = document.getElementById("utente-nascita").value;   
+    const telefono = document.getElementById("utente-tel").value.trim();    
 
     try {
-        await api.creaUtente({ nome, email, citta });
+        await api.creaUtente({ 
+            nome, email, citta, codiceFiscale, sesso, dataNascita, telefono 
+        });
+        
         e.target.reset();
         await caricaUtenti();
+        await aggiornaStatistiche(); 
     } catch (err) {
         ui.mostraErrore(err.message, liste.utenti);
     }

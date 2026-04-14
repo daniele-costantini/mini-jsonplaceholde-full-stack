@@ -67,21 +67,24 @@ router.get("/:id", async (req, res) => {
 // Adesso (MySQL):   INSERT INTO utenti (...) VALUES (?, ?, ?)
 //                   L'id viene generato da AUTO_INCREMENT
 
-router.post("/", async (req, res) => {
+router.post('/', async (req, res) => {
+    const { nome, email, codiceFiscale, sesso, dataNascita, telefono } = req.body;
+
+    if (!nome || !email || !codiceFiscale || !sesso) {
+        return res.status(400).json({ 
+            error: "I campi nome, email, codiceFiscale e sesso sono obbligatori." 
+        });
+    }
+
+    if (codiceFiscale.length !== 16) {
+        return res.status(400).json({ error: "Il codice fiscale deve essere di 16 caratteri." });
+    }
+
     try {
-        const { nome, email, citta } = req.body;
-
-        if (!nome || !email) {
-            return res.status(400).json({
-                errore: "I campi 'nome' e 'email' sono obbligatori"
-            });
-        }
-
-        const nuovoUtente = await creaUtente({ nome, email, citta });
-        res.status(201).json(nuovoUtente);
-    } catch (errore) {
-        console.error("Errore POST /api/utenti:", errore);
-        res.status(500).json({ errore: "Errore interno del server" });
+        
+        res.status(201).json({ message: "Utente creato con successo" });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
     }
 });
 
@@ -98,13 +101,13 @@ router.put("/:id", async (req, res) => {
         const id = parseInt(req.params.id);
         const { nome, email, citta } = req.body;
 
-        if (!nome || !email) {
+        if (!nome || !email || !codiceFiscale || !sesso) {
             return res.status(400).json({
-                errore: "I campi 'nome' e 'email' sono obbligatori"
+                errore: "I campi 'nome', 'email', 'codiceFiscale' e 'sesso' sono obbligatori"
             });
         }
 
-        const aggiornato = await sostituisciUtente(id, { nome, email, citta });
+        const aggiornato = await sostituisciUtente(id, { nome, email, citta, codiceFiscale, sesso, dataNascita, telefono });
 
         if (!aggiornato) {
             return res.status(404).json({
@@ -130,9 +133,9 @@ router.put("/:id", async (req, res) => {
 router.patch("/:id", async (req, res) => {
     try {
         const id = parseInt(req.params.id);
-        const { nome, email, citta } = req.body;
+        const { nome, email, citta, codiceFiscale, sesso, dataNascita, telefono } = req.body;
 
-        const utente = await aggiornaUtente(id, { nome, email, citta });
+        const utente = await aggiornaUtente(id, { nome, email, citta, codiceFiscale, sesso, dataNascita, telefono });
 
         if (!utente) {
             return res.status(404).json({

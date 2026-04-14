@@ -42,15 +42,21 @@
             <h2>Utenti</h2>
 
             <form id="form-utente">
-                <h3>Nuovo Utente</h3>
-                <label for="utente-nome">Nome</label>
-                <input type="text" id="utente-nome" placeholder="Es. Yoshi Verde" required>
-                <label for="utente-email">Email</label>
-                <input type="email" id="utente-email" placeholder="Es. yoshi@email.com" required>
-                <label for="utente-citta">Citta (opzionale)</label>
-                <input type="text" id="utente-citta" placeholder="Es. Isola Yoshi">
-                <button type="submit">Crea Utente</button>
-            </form>
+            <input type="text" id="utente-nome" placeholder="Nome" required>
+            <input type="email" id="utente-email" placeholder="Email" required>
+            <input type="text" id="utente-citta" placeholder="Città">
+            <input type="text" id="utente-cf" placeholder="Codice Fiscale" maxlength="16" required>
+            <select id="utente-sesso" required>
+                <option value="">Sesso...</option>
+                <option value="M">M</option>
+                <option value="F">F</option>
+                <option value="Altro">Altro</option>
+            </select>
+            <input type="date" id="utente-nascita">
+            <input type="text" id="utente-tel" placeholder="Telefono">
+            
+            <button type="submit">Crea Utente</button>
+        </form>
             
             <input type="text" id="ricerca-utenti" placeholder="Cerca utenti...">
             <div id="lista-utenti"></div>

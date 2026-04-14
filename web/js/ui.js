@@ -42,25 +42,37 @@ export function mostraUtenti(utenti, contenitore, callbacks) {
         return;
     }
 
+    // Creiamo le card per ogni utente
     utenti.forEach(utente => {
         const card = document.createElement("div");
         card.className = "card";
+
+        // Template HTML con i nuovi campi
         card.innerHTML = `
-            <h3>${utente.nome}</h3>
-            <p>${utente.email}</p>
-            <p>${utente.citta || "Nessuna citta"}</p>
-            <div class="azioni">
-                <button class="btn-primario" data-azione="vedi-post">Vedi Post</button>
-                <button class="btn-pericolo" data-azione="elimina">Elimina</button>
+            <div class="card-header">
+                <h3>${utente.nome}</h3>
+                <span class="badge sesso-${utente.sesso.toLowerCase()}">${utente.sesso}</span>
+            </div>
+            <div class="card-body">
+                <p><strong>Email:</strong> ${utente.email}</p>
+                <p><strong>CF:</strong> <code class="cf-text">${utente.codiceFiscale}</code></p>
+                <p><strong>Città:</strong> ${utente.citta || 'Non specificata'}</p>
+                ${utente.telefono ? `<p><strong>Tel:</strong> ${utente.telefono}</p>` : ''}
+                ${utente.dataNascita ? `<p><strong>Nato il:</strong> ${new Date(utente.dataNascita).toLocaleDateString()}</p>` : ''}
+            </div>
+            <div class="card-actions">
+                <button class="btn-vedi" data-id="${utente.id}">Vedi Post</button>
+                <button class="btn-elimina btn-danger" data-id="${utente.id}">Elimina</button>
             </div>
         `;
 
-        card.querySelector('[data-azione="vedi-post"]').addEventListener("click", () => {
-            callbacks.onVediPost(utente);
+        // Gestione eventi (callbacks)
+        card.querySelector(".btn-vedi").addEventListener("click", () => {
+            if (callbacks.onVediPost) callbacks.onVediPost(utente);
         });
 
-        card.querySelector('[data-azione="elimina"]').addEventListener("click", () => {
-            callbacks.onElimina(utente.id);
+        card.querySelector(".btn-elimina").addEventListener("click", () => {
+            if (callbacks.onElimina) callbacks.onElimina(utente.id);
         });
 
         contenitore.appendChild(card);
