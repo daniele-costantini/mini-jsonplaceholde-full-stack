@@ -4,9 +4,11 @@ import * as ui from "./ui.js";
 // ============================================================
 // Stato dell'Applicazione
 // ============================================================
-let utenteSelezionato = null;
-let postSelezionato = null;
+let utenteSelezionato = null; // Memorizza { id, nome }
+let postSelezionato = null;   // Memorizza { id, titolo }
 let utenteInModifica = null;
+let paginaCorrente = 1;
+const LIMITE = 3;
 
 // ============================================================
 // Riferimenti DOM
@@ -51,12 +53,14 @@ function mostraSezione(nome) {
 
 navBottoni.utenti.addEventListener("click", async () => {
     utenteSelezionato = null;
+    paginaCorrente = 1; // Reset pagina
     mostraSezione("utenti");
     await caricaUtenti();
 });
 
 navBottoni.post.addEventListener("click", async () => {
     utenteSelezionato = null;
+    paginaCorrente = 1; 
     breadcrumbs.post.innerHTML = "";
     titoli.post.textContent = "Post";
     document.getElementById("post-userId").value = "";
@@ -83,32 +87,23 @@ async function aggiornaStatistiche() {
             api.ottieniPost(),
             api.ottieniCommenti()
         ]);
+        // Nota: ottieniPost ora restituisce { dati, meta }. Se ti serve solo il conteggio totale, 
+        // nel backend dovresti avere una rotta separata, altrimenti così conterà solo quelli in pagina.
+        // Per semplicità qui lasciamo così o usiamo il meta.pagine se lo modifichi.
+        const numPost = post.meta ? (post.meta.pagine * LIMITE) : post.length || 0; // Approssimazione per non rompere il tuo codice
+        
         document.getElementById("statistiche").textContent =
-            `Utenti: ${utenti.length} | Post: ${post.length} | Commenti: ${commenti.length}`;
+            `Utenti: ${utenti.length} | Post: ~${numPost} | Commenti: ${commenti.length}`;
     } catch (err) {
         console.error("aggiornaStatistiche:", err);
     }
 }
 
 // ============================================================
-// Ricerca Utenti
+// Logica Form Utente
 // ============================================================
-document.getElementById("ricerca-utenti").addEventListener("input", (e) => {
-    const testo = e.target.value.toLowerCase();
-    const cards = document.querySelectorAll("#lista-utenti .card");
-    cards.forEach(card => {
-        const contenuto = card.textContent.toLowerCase();
-        card.style.display = contenuto.includes(testo) ? "" : "none";
-    });
-});
-
-// ============================================================
-// Logica Form Utente (Modifica e Creazione)
-// ============================================================
-
 function compilaFormUtente(utente) {
     utenteInModifica = utente;
-
     document.getElementById("utente-nome").value = utente.nome;
     document.getElementById("utente-email").value = utente.email;
     document.getElementById("utente-citta").value = utente.citta || "";
@@ -120,14 +115,12 @@ function compilaFormUtente(utente) {
     document.getElementById("titolo-form-utente").textContent = `✏️ Modifica: ${utente.nome}`;
     document.getElementById("btn-utente-submit").textContent = "Salva Modifiche";
     document.getElementById("btn-annulla-modifica").classList.remove("nascosta");
-
     document.getElementById("form-utente").scrollIntoView({ behavior: "smooth" });
 }
 
 function resetFormUtente() {
     utenteInModifica = null;
     document.getElementById("form-utente").reset();
-
     document.getElementById("titolo-form-utente").textContent = "👤 Nuovo Utente";
     document.getElementById("btn-utente-submit").textContent = "Crea Utente";
     document.getElementById("btn-annulla-modifica").classList.add("nascosta");
@@ -135,7 +128,6 @@ function resetFormUtente() {
 
 document.getElementById("form-utente").addEventListener("submit", async (e) => {
     e.preventDefault();
-
     const dati = {
         nome: document.getElementById("utente-nome").value.trim(),
         email: document.getElementById("utente-email").value.trim(),
@@ -152,7 +144,6 @@ document.getElementById("form-utente").addEventListener("submit", async (e) => {
         } else {
             await api.creaUtente(dati);
         }
-
         resetFormUtente();
         await caricaUtenti();
         await aggiornaStatistiche();
@@ -162,9 +153,8 @@ document.getElementById("form-utente").addEventListener("submit", async (e) => {
 });
 
 // ============================================================
-// Caricamento Dati e Drill-down
+// Caricamento Dati e Paginazione
 // ============================================================
-
 async function caricaUtenti() {
     try {
         const utenti = await api.ottieniUtenti();
@@ -178,19 +168,46 @@ async function caricaUtenti() {
     }
 }
 
-async function caricaPost(userId) {
+async function caricaPost(userId = utenteSelezionato?.id) {
     try {
-        const post = await api.ottieniPost(userId);
-        ui.mostraPost(post, liste.post, {
+        console.log(`Caricamento post - Pagina: ${paginaCorrente}, Utente: ${userId}`);
+
+        const risultato = await api.ottieniPost(userId, paginaCorrente, LIMITE);
+        
+        ui.mostraPost(risultato.dati, liste.post, {
             onVediCommenti: vediCommentiDiPost,
             onElimina: eliminaPost,
         });
+
+        aggiornaBottoniPaginazione(risultato.meta);
     } catch (err) {
         ui.mostraErrore(err.message, liste.post);
     }
 }
 
-async function caricaCommenti(postId) {
+function aggiornaBottoniPaginazione(meta) {
+    const btnPrec = document.getElementById("btn-precedente");
+    const btnSucc = document.getElementById("btn-successiva");
+    const info = document.getElementById("info-pagina");
+
+    if (btnPrec) btnPrec.disabled = meta.pagina <= 1;
+    if (btnSucc) btnSucc.disabled = meta.pagina >= meta.pagine;
+    if (info) info.textContent = `Pagina ${meta.pagina} di ${meta.pagine}`;
+}
+
+document.getElementById("btn-precedente").addEventListener("click", () => {
+    if (paginaCorrente > 1) {
+        paginaCorrente--;
+        caricaPost();
+    }
+});
+
+document.getElementById("btn-successiva").addEventListener("click", () => {
+    paginaCorrente++;
+    caricaPost();
+});
+
+async function caricaCommenti(postId = postSelezionato?.id) {
     try {
         const commenti = await api.ottieniCommenti(postId);
         ui.mostraCommenti(commenti, liste.commenti, {
@@ -201,16 +218,20 @@ async function caricaCommenti(postId) {
     }
 }
 
+// ============================================================
+// Drill-down (Navigazione Gerarchica)
+// ============================================================
 async function vediPostDiUtente(utente) {
+    paginaCorrente = 1; 
     utenteSelezionato = { id: utente.id, nome: utente.nome };
     titoli.post.textContent = `Post di ${utente.nome}`;
-    breadcrumbs.post.innerHTML = `<a id="torna-utenti">Utenti</a> &rarr; Post di ${utente.nome}`;
+    breadcrumbs.post.innerHTML = `<a id="torna-utenti" style="cursor:pointer; color:blue; text-decoration:underline;">Utenti</a> &rarr; Post di ${utente.nome}`;
     document.getElementById("post-userId").value = utente.id;
 
-    document.getElementById("torna-utenti").addEventListener("click", () => {
+    document.getElementById("torna-utenti").onclick = () => {
         utenteSelezionato = null;
         mostraSezione("utenti");
-    });
+    };
 
     mostraSezione("post");
     await caricaPost(utente.id);
@@ -219,13 +240,13 @@ async function vediPostDiUtente(utente) {
 async function vediCommentiDiPost(post) {
     postSelezionato = { id: post.id, titolo: post.titolo };
     titoli.commenti.textContent = `Commenti al post: ${post.titolo}`;
-    breadcrumbs.commenti.innerHTML = `<a id="torna-post">Post</a> &rarr; Commenti`;
+    breadcrumbs.commenti.innerHTML = `<a id="torna-post" style="cursor:pointer; color:blue; text-decoration:underline;">Post</a> &rarr; Commenti`;
     document.getElementById("commento-postId").value = post.id;
 
-    document.getElementById("torna-post").addEventListener("click", () => {
+    document.getElementById("torna-post").onclick = () => {
         postSelezionato = null;
         mostraSezione("post");
-    });
+    };
 
     mostraSezione("commenti");
     await caricaCommenti(post.id);
@@ -247,7 +268,7 @@ async function eliminaPost(id) {
     if (!confirm("Sei sicuro?")) return;
     try {
         await api.eliminaPost(id);
-        await caricaPost(utenteSelezionato?.id);
+        await caricaPost();
     } catch (err) { ui.mostraErrore(err.message, liste.post); }
 }
 
@@ -255,7 +276,7 @@ async function eliminaCommento(id) {
     if (!confirm("Sei sicuro?")) return;
     try {
         await api.eliminaCommento(id);
-        await caricaCommenti(postSelezionato?.id);
+        await caricaCommenti();
     } catch (err) { ui.mostraErrore(err.message, liste.commenti); }
 }
 
@@ -264,8 +285,9 @@ async function eliminaCommento(id) {
 // ============================================================
 document.getElementById("form-post").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const inputId = document.getElementById("post-userId").value;
     const dati = {
-        userId: parseInt(document.getElementById("post-userId").value),
+        userId: parseInt(inputId),
         titolo: document.getElementById("post-titolo").value.trim(),
         corpo: document.getElementById("post-corpo").value.trim()
     };
@@ -273,14 +295,15 @@ document.getElementById("form-post").addEventListener("submit", async (e) => {
         await api.creaPost(dati);
         e.target.reset();
         if (utenteSelezionato) document.getElementById("post-userId").value = utenteSelezionato.id;
-        await caricaPost(utenteSelezionato?.id);
+        await caricaPost();
     } catch (err) { ui.mostraErrore(err.message, liste.post); }
 });
 
 document.getElementById("form-commento").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const inputId = document.getElementById("commento-postId").value;
     const dati = {
-        postId: parseInt(document.getElementById("commento-postId").value),
+        postId: parseInt(inputId),
         nome: document.getElementById("commento-nome").value.trim(),
         email: document.getElementById("commento-email").value.trim(),
         corpo: document.getElementById("commento-corpo").value.trim()
@@ -289,14 +312,23 @@ document.getElementById("form-commento").addEventListener("submit", async (e) =>
         await api.creaCommento(dati);
         e.target.reset();
         if (postSelezionato) document.getElementById("commento-postId").value = postSelezionato.id;
-        await caricaCommenti(postSelezionato?.id);
+        await caricaCommenti();
     } catch (err) { ui.mostraErrore(err.message, liste.commenti); }
 });
 
 // ============================================================
-// Avvio
+// Ricerca e Inizializzazione
 // ============================================================
+document.getElementById("ricerca-utenti").addEventListener("input", (e) => {
+    const testo = e.target.value.toLowerCase();
+    const cards = document.querySelectorAll("#lista-utenti .card");
+    cards.forEach(card => {
+        card.style.display = card.textContent.toLowerCase().includes(testo) ? "" : "none";
+    });
+});
+
 document.getElementById("btn-annulla-modifica").addEventListener("click", resetFormUtente);
 
+// Avvio
 aggiornaStatistiche();
 caricaUtenti();

@@ -1,12 +1,6 @@
-// js/ui.js — Funzioni di rendering DOM
-//
-// Ogni funzione riceve dati + contenitore + callbacks.
-// Nessuna chiamata API qui — solo costruzione HTML.
-
 // ============================================================
 // Helper
 // ============================================================
-
 export function pulisciContenitore(contenitore) {
     contenitore.innerHTML = "";
 }
@@ -16,8 +10,6 @@ export function mostraErrore(messaggio, contenitore) {
     div.className = "errore";
     div.textContent = messaggio;
     contenitore.prepend(div);
-
-    // Rimuovi dopo 4 secondi
     setTimeout(() => div.remove(), 4000);
 }
 
@@ -28,12 +20,6 @@ function mostraVuoto(contenitore, testo) {
 // ============================================================
 // Utenti
 // ============================================================
-
-/**
- * @param {Array} utenti
- * @param {HTMLElement} contenitore
- * @param {{ onVediPost: Function, onElimina: Function }} callbacks
- */
 export function mostraUtenti(utenti, contenitore, callbacks) {
     contenitore.innerHTML = "";
 
@@ -45,8 +31,6 @@ export function mostraUtenti(utenti, contenitore, callbacks) {
     utenti.forEach(utente => {
         const card = document.createElement("div");
         card.className = "card";
-
-        // NOTA: Assicurati di aggiungere il tasto "Modifica" qui sotto
         card.innerHTML = `
             <div class="card-header">
                 <h3>${utente.nome}</h3>
@@ -66,21 +50,14 @@ export function mostraUtenti(utenti, contenitore, callbacks) {
             </div>
         `;
 
-        // Gestione Click sui bottoni della card
         card.addEventListener("click", (e) => {
             const bottone = e.target.closest("button");
             if (!bottone) return;
-
             const azione = bottone.dataset.azione;
 
-            // Questo è il pezzo che fa scattare la funzione in app.js
-            if (azione === "modifica") {
-                callbacks.onModifica(utente);
-            } else if (azione === "vedi-post") {
-                callbacks.onVediPost(utente);
-            } else if (azione === "elimina") {
-                callbacks.onElimina(utente.id);
-            }
+            if (azione === "modifica") callbacks.onModifica(utente);
+            else if (azione === "vedi-post") callbacks.onVediPost(utente);
+            else if (azione === "elimina") callbacks.onElimina(utente.id);
         });
 
         contenitore.appendChild(card);
@@ -90,14 +67,8 @@ export function mostraUtenti(utenti, contenitore, callbacks) {
 // ============================================================
 // Post
 // ============================================================
-
-/**
- * @param {Array} post
- * @param {HTMLElement} contenitore
- * @param {{ onVediCommenti: Function, onElimina: Function }} callbacks
- */
 export function mostraPost(post, contenitore, callbacks) {
-    pulisciContenitore(contenitore);
+    contenitore.innerHTML = "";
 
     if (post.length === 0) {
         mostraVuoto(contenitore, "Nessun post trovato");
@@ -108,16 +79,14 @@ export function mostraPost(post, contenitore, callbacks) {
         const card = document.createElement("div");
         card.className = "card";
 
-        const data = new Date(p.creatoIl);
+        const data = new Date(p.creatoIl || p.createdAt || Date.now());
         const formattata = data.toLocaleDateString("it-IT", {
-            day: "numeric",
-            month: "long",
-            year: "numeric"
+            day: "numeric", month: "long", year: "numeric"
         }); 
 
         card.innerHTML = `
             <h3>${p.titolo}</h3>
-            <p class= "data-post">${formattata}</p>
+            <p class="data-post">${formattata}</p>
             <p>${p.corpo}</p>
             <div class="azioni">
                 <button class="btn-primario" data-azione="vedi-commenti">Vedi Commenti</button>
@@ -128,7 +97,6 @@ export function mostraPost(post, contenitore, callbacks) {
         card.querySelector('[data-azione="vedi-commenti"]').addEventListener("click", () => {
             callbacks.onVediCommenti(p);
         });
-
         card.querySelector('[data-azione="elimina"]').addEventListener("click", () => {
             callbacks.onElimina(p.id);
         });
@@ -140,12 +108,6 @@ export function mostraPost(post, contenitore, callbacks) {
 // ============================================================
 // Commenti
 // ============================================================
-
-/**
- * @param {Array} commenti
- * @param {HTMLElement} contenitore
- * @param {{ onElimina: Function }} callbacks
- */
 export function mostraCommenti(commenti, contenitore, callbacks) {
     pulisciContenitore(contenitore);
 

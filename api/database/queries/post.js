@@ -14,17 +14,37 @@ import pool from "../connessione.js";
  * SQL senza filtro:  SELECT * FROM post
  * SQL con filtro:    SELECT * FROM post WHERE userId = ?
  */
-export async function trovaPost(userId) {
+export async function trovaPost(userId, pagina = 1, limite = 3) {
+    const p = parseInt(pagina) || 1;
+    const l = parseInt(limite) || 3;
+    const offset = (p - 1) * l;
+
     if (userId) {
         const [righe] = await pool.query(
-            "SELECT * FROM post WHERE userId = ?",
+            "SELECT * FROM post WHERE userId = ? LIMIT ? OFFSET ?",
+            [userId, l, offset]
+        );
+        const [[{ totale }]] = await pool.query(
+            "SELECT COUNT(*) AS totale FROM post WHERE userId = ?",
             [userId]
         );
-        return righe;
+        return {
+            dati: righe,
+            meta: { pagina: p, limite: l, totale, pagine: Math.ceil(totale / l) }
+        };
     }
 
-    const [righe] = await pool.query("SELECT * FROM post");
-    return righe;
+    const [righe] = await pool.query(
+        "SELECT * FROM post LIMIT ? OFFSET ?",
+        [l, offset]
+    );
+    const [[{ totale }]] = await pool.query(
+        "SELECT COUNT(*) AS totale FROM post"
+    );
+    return {
+        dati: righe,
+        meta: { pagina: p, limite: l, totale, pagine: Math.ceil(totale / l) }
+    };
 }
 
 /**
