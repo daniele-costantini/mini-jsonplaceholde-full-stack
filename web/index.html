@@ -42,24 +42,25 @@
             <h2>Utenti</h2>
 
             <form id="form-utente">
-            <input type="text" id="utente-nome" placeholder="Nome" required>
-            <input type="email" id="utente-email" placeholder="Email" required>
-            <input type="text" id="utente-citta" placeholder="Città">
-            <input type="text" id="utente-cf" placeholder="Codice Fiscale" maxlength="16" required>
-            <select id="utente-sesso" required>
-                <option value="">Sesso...</option>
-                <option value="M">M</option>
-                <option value="F">F</option>
-                <option value="Altro">Altro</option>
-            </select>
-            <input type="date" id="utente-nascita">
-            <input type="text" id="utente-tel" placeholder="Telefono">
-            
-            <div class="form-azioni">
-                <button type="button" id="btn-annulla-modifica" class="btn-secondario nascosta">Annulla</button>
-                <button type="submit">Crea Utente</button>
-            </div>
-        </form>
+                <h3 id="titolo-form-utente">👤 Nuovo Utente</h3>  <!-- ← aggiunto -->
+                <input type="text" id="utente-nome" placeholder="Nome" required>
+                <input type="email" id="utente-email" placeholder="Email" required>
+                <input type="text" id="utente-citta" placeholder="Città">
+                <input type="text" id="utente-cf" placeholder="Codice Fiscale" maxlength="16" required>
+                <select id="utente-sesso" required>
+                    <option value="">Sesso...</option>
+                    <option value="M">M</option>
+                    <option value="F">F</option>
+                    <option value="Altro">Altro</option>
+                </select>
+                <input type="date" id="utente-nascita">
+                <input type="text" id="utente-tel" placeholder="Telefono">
+                
+                <div class="form-azioni">
+                    <button type="button" id="btn-annulla-modifica" class="btn-secondario nascosta">Annulla</button>
+                    <button type="submit" id="btn-utente-submit">Crea Utente</button>  <!-- ← aggiunto id -->
+                </div>
+            </form>
             
             <input type="text" id="ricerca-utenti" placeholder="Cerca utenti...">
             <div id="lista-utenti"></div>

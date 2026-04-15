@@ -1,13 +1,12 @@
-// js/app.js — Modulo principale
 import * as api from "./api.js";
 import * as ui from "./ui.js";
 
 // ============================================================
 // Stato dell'Applicazione
 // ============================================================
-let utenteSelezionato = null;   // Per drill-down Post
-let postSelezionato = null;     // Per drill-down Commenti
-let utenteInModifica = null;    // Per logica Modifica (PUT)
+let utenteSelezionato = null;
+let postSelezionato = null;
+let utenteInModifica = null;
 
 // ============================================================
 // Riferimenti DOM
@@ -109,47 +108,42 @@ document.getElementById("ricerca-utenti").addEventListener("input", (e) => {
 
 function compilaFormUtente(utente) {
     utenteInModifica = utente;
-    
-    // Popola i campi input
+
     document.getElementById("utente-nome").value = utente.nome;
     document.getElementById("utente-email").value = utente.email;
     document.getElementById("utente-citta").value = utente.citta || "";
-    document.getElementById("utente-cf").value = utente.cf || utente.codiceFiscale || "";
+    document.getElementById("utente-cf").value = utente.codiceFiscale || "";
     document.getElementById("utente-sesso").value = utente.sesso || "";
-    document.getElementById("utente-nascita").value = utente.data_nascita || utente.dataNascita || "";
+    document.getElementById("utente-nascita").value = utente.dataNascita || "";
     document.getElementById("utente-tel").value = utente.telefono || "";
 
-    // CORREZIONE: Punta all'ID specifico del titolo
     document.getElementById("titolo-form-utente").textContent = `✏️ Modifica: ${utente.nome}`;
     document.getElementById("btn-utente-submit").textContent = "Salva Modifiche";
     document.getElementById("btn-annulla-modifica").classList.remove("nascosta");
-    
-    document.getElementById("form-utente").scrollIntoView({ behavior: 'smooth' });
+
+    document.getElementById("form-utente").scrollIntoView({ behavior: "smooth" });
 }
 
-// Funzione per tornare alla modalità creazione
 function resetFormUtente() {
     utenteInModifica = null;
     document.getElementById("form-utente").reset();
-    
-    // CORREZIONE: Ripristina il titolo originale
+
     document.getElementById("titolo-form-utente").textContent = "👤 Nuovo Utente";
     document.getElementById("btn-utente-submit").textContent = "Crea Utente";
     document.getElementById("btn-annulla-modifica").classList.add("nascosta");
 }
 
-// Evento Submit aggiornato con i nomi corretti per il DB
 document.getElementById("form-utente").addEventListener("submit", async (e) => {
     e.preventDefault();
-    
-    const dati = { 
+
+    const dati = {
         nome: document.getElementById("utente-nome").value.trim(),
         email: document.getElementById("utente-email").value.trim(),
         citta: document.getElementById("utente-citta").value.trim(),
-        cf: document.getElementById("utente-cf").value.trim(),            // Nome campo DB
-        sesso: document.getElementById("utente-sesso").value,           
-        data_nascita: document.getElementById("utente-nascita").value,  // Nome campo DB
-        telefono: document.getElementById("utente-tel").value.trim()    
+        codiceFiscale: document.getElementById("utente-cf").value.trim(),
+        sesso: document.getElementById("utente-sesso").value,
+        dataNascita: document.getElementById("utente-nascita").value || null,
+        telefono: document.getElementById("utente-tel").value.trim()
     };
 
     try {
@@ -158,10 +152,10 @@ document.getElementById("form-utente").addEventListener("submit", async (e) => {
         } else {
             await api.creaUtente(dati);
         }
-        
+
         resetFormUtente();
         await caricaUtenti();
-        await aggiornaStatistiche(); 
+        await aggiornaStatistiche();
     } catch (err) {
         ui.mostraErrore(err.message, liste.utenti);
     }
@@ -207,7 +201,6 @@ async function caricaCommenti(postId) {
     }
 }
 
-// Drill-down funzioni
 async function vediPostDiUtente(utente) {
     utenteSelezionato = { id: utente.id, nome: utente.nome };
     titoli.post.textContent = `Post di ${utente.nome}`;
@@ -303,5 +296,7 @@ document.getElementById("form-commento").addEventListener("submit", async (e) =>
 // ============================================================
 // Avvio
 // ============================================================
+document.getElementById("btn-annulla-modifica").addEventListener("click", resetFormUtente);
+
 aggiornaStatistiche();
 caricaUtenti();

@@ -1,10 +1,3 @@
-// routes/utenti.js — Route per la risorsa Utenti
-//
-// Endpoint completo: /api/utenti (il prefisso è montato in server.js)
-//
-// Versione aggiornata: usa MySQL invece degli array in memoria.
-// Ogni handler è async e usa try/catch per gestire errori del database.
-
 import { Router } from "express";
 import {
     trovaUtenti, trovaUtentePerId, creaUtente,
@@ -12,14 +5,6 @@ import {
 } from "../database/queries/utenti.js";
 
 const router = Router();
-
-// ============================================================
-// GET /api/utenti — Lista tutti gli utenti
-// ============================================================
-// Supporta un filtro opzionale per città: /api/utenti?citta=Roma
-//
-// Prima (array):    utenti.filter(u => u.citta === citta)
-// Adesso (MySQL):   SELECT * FROM utenti WHERE LOWER(citta) = LOWER(?)
 
 router.get("/", async (req, res) => {
     try {
@@ -31,13 +16,6 @@ router.get("/", async (req, res) => {
         res.status(500).json({ errore: "Errore interno del server" });
     }
 });
-
-// ============================================================
-// GET /api/utenti/:id — Singolo utente
-// ============================================================
-//
-// Prima (array):    trovaPerId(utenti, id)
-// Adesso (MySQL):   SELECT * FROM utenti WHERE id = ?
 
 router.get("/:id", async (req, res) => {
     try {
@@ -57,49 +35,32 @@ router.get("/:id", async (req, res) => {
     }
 });
 
-// ============================================================
-// POST /api/utenti — Crea un nuovo utente
-// ============================================================
-// Campi obbligatori nel body: "nome", "email"
-// Campo opzionale: "citta" (default: stringa vuota "")
-//
-// Prima (array):    prossimoId("utenti") + utenti.push()
-// Adesso (MySQL):   INSERT INTO utenti (...) VALUES (?, ?, ?)
-//                   L'id viene generato da AUTO_INCREMENT
-
-router.post('/', async (req, res) => {
-    const { nome, email, codiceFiscale, sesso, dataNascita, telefono } = req.body;
-
-    if (!nome || !email || !codiceFiscale || !sesso) {
-        return res.status(400).json({ 
-            error: "I campi nome, email, codiceFiscale e sesso sono obbligatori." 
-        });
-    }
-
-    if (codiceFiscale.length !== 16) {
-        return res.status(400).json({ error: "Il codice fiscale deve essere di 16 caratteri." });
-    }
-
+router.post("/", async (req, res) => {
     try {
-        
-        res.status(201).json({ message: "Utente creato con successo" });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
+        const { nome, email, citta, codiceFiscale, sesso, dataNascita, telefono } = req.body;
+
+        if (!nome || !email || !codiceFiscale || !sesso) {
+            return res.status(400).json({
+                errore: "I campi nome, email, codiceFiscale e sesso sono obbligatori."
+            });
+        }
+
+        if (codiceFiscale.length !== 16) {
+            return res.status(400).json({ errore: "Il codice fiscale deve essere di 16 caratteri." });
+        }
+
+        const nuovo = await creaUtente({ nome, email, citta, codiceFiscale, sesso, dataNascita, telefono });
+        res.status(201).json(nuovo);
+    } catch (errore) {
+        console.error("Errore POST /api/utenti:", errore);
+        res.status(500).json({ errore: errore.message });
     }
 });
-
-// ============================================================
-// PUT /api/utenti/:id — Sostituisce un utente
-// ============================================================
-// Campi obbligatori nel body: "nome", "email"
-//
-// Prima (array):    utenti[indice] = { id, nome, email, citta }
-// Adesso (MySQL):   UPDATE utenti SET nome=?, email=?, citta=? WHERE id=?
 
 router.put("/:id", async (req, res) => {
     try {
         const id = parseInt(req.params.id);
-        const { nome, email, citta } = req.body;
+        const { nome, email, citta, codiceFiscale, sesso, dataNascita, telefono } = req.body;
 
         if (!nome || !email || !codiceFiscale || !sesso) {
             return res.status(400).json({
@@ -122,14 +83,6 @@ router.put("/:id", async (req, res) => {
     }
 });
 
-// ============================================================
-// PATCH /api/utenti/:id — Aggiorna parzialmente
-// ============================================================
-// Accetta uno o più campi. Aggiorna solo quelli presenti.
-//
-// Prima (array):    if (nome !== undefined) utente.nome = nome;
-// Adesso (MySQL):   UPDATE utenti SET <campo>=? WHERE id=? (query dinamica)
-
 router.patch("/:id", async (req, res) => {
     try {
         const id = parseInt(req.params.id);
@@ -149,16 +102,6 @@ router.patch("/:id", async (req, res) => {
         res.status(500).json({ errore: "Errore interno del server" });
     }
 });
-
-// ============================================================
-// DELETE /api/utenti/:id — Elimina un utente
-// ============================================================
-//
-// Prima (array):    utenti.splice(indice, 1)
-// Adesso (MySQL):   DELETE FROM utenti WHERE id = ?
-//
-// Nota: grazie a ON DELETE CASCADE, eliminando un utente
-// vengono eliminati automaticamente anche i suoi post e commenti.
 
 router.delete("/:id", async (req, res) => {
     try {
