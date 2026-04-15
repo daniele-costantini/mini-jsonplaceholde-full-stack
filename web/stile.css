@@ -346,3 +346,17 @@ form button[type="submit"] {
     margin-bottom: 1rem;
     border: 1px solid #fecaca;
 }
+
+.data-post {
+    font-size: 0.75rem;
+    color: #888;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.data-post::before {
+    content: "📅";
+    font-style: normal;
+}

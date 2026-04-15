@@ -42,11 +42,16 @@
             <h2>Utenti</h2>
 
             <form id="form-utente">
-                <h3 id="titolo-form-utente">👤 Nuovo Utente</h3>  <!-- ← aggiunto -->
+                <h3 id="titolo-form-utente">👤 Nuovo Utente</h3>
                 <input type="text" id="utente-nome" placeholder="Nome" required>
                 <input type="email" id="utente-email" placeholder="Email" required>
                 <input type="text" id="utente-citta" placeholder="Città">
-                <input type="text" id="utente-cf" placeholder="Codice Fiscale" maxlength="16" required>
+                <input type="text" 
+                    id="utente-cf" 
+                    placeholder="Es. RSSMRA90A01H501A"
+                    pattern="^[A-Za-z]{6}[0-9]{2}[A-Za-z][0-9]{2}[A-Za-z][0-9]{3}[A-Za-z]$"
+                    maxlength="16" 
+                    required>
                 <select id="utente-sesso" required>
                     <option value="">Sesso...</option>
                     <option value="M">M</option>
@@ -55,10 +60,10 @@
                 </select>
                 <input type="date" id="utente-nascita">
                 <input type="text" id="utente-tel" placeholder="Telefono">
-                
+
                 <div class="form-azioni">
                     <button type="button" id="btn-annulla-modifica" class="btn-secondario nascosta">Annulla</button>
-                    <button type="submit" id="btn-utente-submit">Crea Utente</button>  <!-- ← aggiunto id -->
+                    <button type="submit" id="btn-utente-submit">Crea Utente</button>
                 </div>
             </form>
             

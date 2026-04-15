@@ -54,8 +54,10 @@ export function mostraUtenti(utenti, contenitore, callbacks) {
             </div>
             <div class="card-body">
                 <p><strong>Email:</strong> ${utente.email}</p>
-                <p><strong>CF:</strong> <span class="cf-text">${utente.codiceFiscale || utente.cf || '-'}</span></p>
+                <p><strong>CF:</strong> <span class="cf-text">${utente.codiceFiscale || '-'}</span></p>
                 <p><strong>Città:</strong> ${utente.citta || '-'}</p>
+                <p><strong>Data di nascita: </strong> ${utente.dataNascita || '-'} </p>
+                <p><strong>Telefono:</strong> ${utente.telefono || '-'} </p>
             </div>
             <div class="card-actions">
                 <button class="btn-secondario" data-azione="modifica">Modifica</button>
@@ -105,8 +107,17 @@ export function mostraPost(post, contenitore, callbacks) {
     post.forEach(p => {
         const card = document.createElement("div");
         card.className = "card";
+
+        const data = new Date(p.creatoIl);
+        const formattata = data.toLocaleDateString("it-IT", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        }); 
+
         card.innerHTML = `
             <h3>${p.titolo}</h3>
+            <p class= "data-post">${formattata}</p>
             <p>${p.corpo}</p>
             <div class="azioni">
                 <button class="btn-primario" data-azione="vedi-commenti">Vedi Commenti</button>
