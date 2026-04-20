@@ -19,6 +19,7 @@ id            INT NOT NULL AUTO_INCREMENT,
     dataNascita   DATE,
     telefono      VARCHAR(20),
     citta         VARCHAR(100) NOT NULL DEFAULT '',
+    password VARCHAR(255) NOT NULL,
     creatoIl TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

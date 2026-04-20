@@ -37,7 +37,7 @@ router.get("/:id", async (req, res) => {
 
 router.post("/", async (req, res) => {
     try {
-        const { nome, email, citta, codiceFiscale, sesso, dataNascita, telefono } = req.body;
+        const { nome, email, citta, codiceFiscale, sesso, dataNascita, telefono, password } = req.body;
 
         if (!nome || !email || !codiceFiscale || !sesso) {
             return res.status(400).json({
@@ -49,7 +49,11 @@ router.post("/", async (req, res) => {
             return res.status(400).json({ errore: "Il codice fiscale deve essere di 16 caratteri." });
         }
 
-        const nuovo = await creaUtente({ nome, email, citta, codiceFiscale, sesso, dataNascita, telefono });
+        if (!password || password.length < 8) {
+            return res.status(400).json({ errore: "La password è obbligatoria e deve essere di almeno 8 caratteri." });
+        }
+
+        const nuovo = await creaUtente({ nome, email, citta, codiceFiscale, sesso, dataNascita, telefono, password });
         res.status(201).json(nuovo);
     } catch (errore) {
         console.error("Errore POST /api/utenti:", errore);

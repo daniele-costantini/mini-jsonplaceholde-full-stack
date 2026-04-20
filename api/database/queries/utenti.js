@@ -9,6 +9,7 @@
 //   risultato.insertId         → l'id generato da AUTO_INCREMENT dopo un INSERT
 //   risultato.affectedRows     → quante righe sono state modificate da UPDATE/DELETE
 
+import bcrypt from "bcrypt";
 import pool from "../connessione.js";
 
 // ============================================================
@@ -24,15 +25,16 @@ import pool from "../connessione.js";
 export async function trovaUtenti(citta) {
     if (citta) {
         const [righe] = await pool.query(
-            "SELECT * FROM utenti WHERE LOWER(citta) = LOWER(?)",
+            "SELECT id, nome, email, codiceFiscale, sesso, dataNascita, telefono, citta FROM utenti WHERE LOWER(citta) = LOWER(?)",
             [citta]
         );
         return righe;
     }
 
-    const [righe] = await pool.query("SELECT * FROM utenti");
+    const [righe] = await pool.query("SELECT id, nome, email, codiceFiscale, sesso, dataNascita, telefono, citta FROM utenti");
     return righe;
 }
+
 
 /**
  * Cerca un singolo utente per ID.
@@ -40,12 +42,13 @@ export async function trovaUtenti(citta) {
  *
  * SQL: SELECT * FROM utenti WHERE id = ?
  */
+
 export async function trovaUtentePerId(id) {
     const [righe] = await pool.query(
-        "SELECT * FROM utenti WHERE id = ?",
+        "SELECT id, nome, email, codiceFiscale, sesso, dataNascita, telefono, citta FROM utenti WHERE id = ?",
         [id]
     );
-    return righe[0]; // undefined se non trovato
+    return righe[0];
 }
 
 // ============================================================
@@ -59,13 +62,16 @@ export async function trovaUtentePerId(id) {
  * SQL: INSERT INTO utenti (nome, email, citta) VALUES (?, ?, ?)
  */
 
-export async function creaUtente({ nome, email, citta, codiceFiscale, sesso, dataNascita, telefono }) {
+export async function creaUtente({ nome, email, citta, codiceFiscale, sesso, dataNascita, telefono, password }) {
+    const hash = await bcrypt.hash(password, 10);
+    
+    const dataFormattata = dataNascita ? new Date(dataNascita).toISOString().split("T")[0] : null;
+    
     const [risultato] = await pool.query(
-        "INSERT INTO utenti (nome, email, citta, codiceFiscale, sesso, dataNascita, telefono) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        [nome, email, citta || "", codiceFiscale, sesso, dataNascita || null, telefono || null]
+        "INSERT INTO utenti (nome, email, citta, codiceFiscale, sesso, dataNascita, telefono, password) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        [nome, email, citta || "", codiceFiscale, sesso, dataFormattata, telefono || null, hash]
     );
-
-    return { id: risultato.insertId, nome, email, citta: citta || "", codiceFiscale, sesso, dataNascita: dataNascita || null, telefono: telefono || null };
+    return trovaUtentePerId(risultato.insertId);
 }
 
 // ============================================================
