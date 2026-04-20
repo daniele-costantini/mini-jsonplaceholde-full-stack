@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { richiediAutenticazione } from "../middleware/autenticazione.js";
+
 import {
     trovaPost, trovaPostPerId, creaPost,
     sostituisciPost, aggiornaPost, eliminaPost
@@ -52,6 +54,11 @@ router.post("/", async (req, res) => {
     }
 });
 
+router.post("/", richiediAutenticazione, async (req, res) => { ... });
+router.put("/:id", richiediAutenticazione, async (req, res) => { ... });
+router.patch("/:id", richiediAutenticazione, async (req, res) => { ... });
+router.delete("/:id", richiediAutenticazione, async (req, res) => { ... });
+    
 // PUT /api/post/:id
 router.put("/:id", async (req, res) => {
     try {

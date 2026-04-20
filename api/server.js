@@ -7,6 +7,7 @@ import cors from "cors";
 import routeUtenti from "./routes/utenti.js";
 import routePost from "./routes/post.js";
 import routeCommenti from "./routes/commenti.js";
+import authRouter from "./routes/auth.js";
 
 const app = express();
 const PORT = 3000;
@@ -20,6 +21,8 @@ app.use(cors());
 
 // Parsa automaticamente il body JSON delle richieste
 app.use(express.json());
+
+app.use("/api/auth", authRouter);
 
 // Mini logger: stampa ogni richiesta nel terminale
 app.use((req, res, next) => {

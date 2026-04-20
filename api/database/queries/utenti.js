@@ -51,6 +51,14 @@ export async function trovaUtentePerId(id) {
     return righe[0];
 }
 
+export async function trovaUtentePerEmail(email) {
+    const [righe] = await pool.query(
+        "SELECT * FROM utenti WHERE email = ?",
+        [email]
+    );
+    return righe[0];
+}
+
 // ============================================================
 // INSERT — Creazione
 // ============================================================

@@ -46,6 +46,23 @@ router.post("/login", async (req, res) => {
             return res.status(400).json({errore: "Email e password sono obbligatorie."});
         }
 
-        
+        const utente = await trovaUtentePerEmail(email);
+        if (!utente) return res.status(401).json({errore: "Credenziali non valide"});
+
+        const valida = await bcrypt.compare(password, utente.password);
+        if (!valida) return res.status(401).json({errore: "Credenziali non valide"});
+
+        const token = jwt.sign(
+            {id: utente.id, email: utente.email},
+            process.env.JWT_SECRET,
+            {expiresIn: process.env.JWT_EXPIRES_IN}
+        );
+
+        res.json({token, utente: {id: utente.id, nome: utente.nome, email: utente.email}});
+    } catch (errore) {
+        console.error("Errore POST /api/auth/login:", errore);
+        res.status(500).json({errore: "Errore interno del server"});
     }
-})
+});
+
+export default router;
