@@ -20,13 +20,15 @@ function mostraVuoto(contenitore, testo) {
 // ============================================================
 // Utenti
 // ============================================================
-export function mostraUtenti(utenti, contenitore, callbacks) {
+export function mostraUtenti(utenti, contenitore, callbacks, utenteLoggato) {
     contenitore.innerHTML = "";
 
     if (utenti.length === 0) {
         contenitore.innerHTML = '<p class="vuoto">Nessun utente trovato.</p>';
         return;
     }
+
+    const isAdmin = utenteLoggato?.ruolo === "admin";
 
     utenti.forEach(utente => {
         const card = document.createElement("div");
@@ -46,7 +48,7 @@ export function mostraUtenti(utenti, contenitore, callbacks) {
             <div class="card-actions">
                 <button class="btn-secondario" data-azione="modifica">Modifica</button>
                 <button class="btn-primario" data-azione="vedi-post">Vedi Post</button>
-                <button class="btn-pericolo" data-azione="elimina">Elimina</button>
+                ${isAdmin ? `<button class="btn-pericolo" data-azione="elimina">Elimina</button>` : ""}
             </div>
         `;
 
@@ -67,7 +69,7 @@ export function mostraUtenti(utenti, contenitore, callbacks) {
 // ============================================================
 // Post
 // ============================================================
-export function mostraPost(post, contenitore, callbacks) {
+export function mostraPost(post, contenitore, callbacks, utenteLoggato) {
     contenitore.innerHTML = "";
 
     if (post.length === 0) {
@@ -82,7 +84,11 @@ export function mostraPost(post, contenitore, callbacks) {
         const data = new Date(p.creatoIl || p.createdAt || Date.now());
         const formattata = data.toLocaleDateString("it-IT", {
             day: "numeric", month: "long", year: "numeric"
-        }); 
+        });
+
+        const puoEliminare = utenteLoggato && (
+            utenteLoggato.id === p.userId || utenteLoggato.ruolo === "admin"
+        );
 
         card.innerHTML = `
             <h3>${p.titolo}</h3>
@@ -90,16 +96,20 @@ export function mostraPost(post, contenitore, callbacks) {
             <p>${p.corpo}</p>
             <div class="azioni">
                 <button class="btn-primario" data-azione="vedi-commenti">Vedi Commenti</button>
-                <button class="btn-pericolo" data-azione="elimina">Elimina</button>
+                ${puoEliminare ? `<button class="btn-pericolo" data-azione="elimina">Elimina</button>` : ""}
             </div>
         `;
 
         card.querySelector('[data-azione="vedi-commenti"]').addEventListener("click", () => {
             callbacks.onVediCommenti(p);
         });
-        card.querySelector('[data-azione="elimina"]').addEventListener("click", () => {
-            callbacks.onElimina(p.id);
-        });
+
+        const btnElimina = card.querySelector('[data-azione="elimina"]');
+        if (btnElimina) {
+            btnElimina.addEventListener("click", () => {
+                callbacks.onElimina(p.id);
+            });
+        }
 
         contenitore.appendChild(card);
     });

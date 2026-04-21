@@ -102,9 +102,15 @@ function logout() {
     aggiornaStatoLogin();
 }
 
+function getUtenteLoggato() {
+    const raw = localStorage.getItem("utente");
+    return raw ? JSON.parse(raw) : null;
+}
+
 function aggiornaStatoLogin() {
     const utente = JSON.parse(localStorage.getItem("utente") || "null");
     document.getElementById("stato-login").textContent = utente ? `Loggato come ${utente.nome} ` : "Non sei autenticato"; 
+    document.getElementById("form-utente").style.display = utente?.ruolo === "admin" ? "" : "none";
 }
 
 // ============================================================
@@ -192,7 +198,7 @@ async function caricaUtenti() {
             onVediPost: vediPostDiUtente,
             onElimina: eliminaUtente,
             onModifica: compilaFormUtente
-        });
+        }, getUtenteLoggato());
     } catch (err) {
         ui.mostraErrore(err.message, liste.utenti);
     }
@@ -207,7 +213,7 @@ async function caricaPost(userId = utenteSelezionato?.id) {
         ui.mostraPost(risultato.dati, liste.post, {
             onVediCommenti: vediCommentiDiPost,
             onElimina: eliminaPost,
-        });
+        }, getUtenteLoggato());
 
         aggiornaBottoniPaginazione(risultato.meta);
     } catch (err) {

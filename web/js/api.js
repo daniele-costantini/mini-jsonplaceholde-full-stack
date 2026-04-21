@@ -1,6 +1,33 @@
 const BASE_URL = "http://localhost:3000/api";
 
-async function chiamataApi(percorso, opzioni = {}) {
+async function tentaRefresh() {
+    const refreshToken = localStorage.getItem("refreshToken");
+    if (!refreshToken) return false;
+
+    try {
+        const risposta = await fetch(`${BASE_URL}/auth/refresh`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ refreshToken }),
+        });
+
+        if (!risposta.ok) {
+            // Refresh token scaduto o non valido: forza il logout
+            localStorage.removeItem("token");
+            localStorage.removeItem("refreshToken");
+            localStorage.removeItem("utente");
+            return false;
+        }
+
+        const { accessToken } = await risposta.json();
+        localStorage.setItem("token", accessToken);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+async function chiamataApi(percorso, opzioni = {}, tentativo = 1) {
     const token = localStorage.getItem("token");
     const headers = {
         "Content-Type": "application/json",
@@ -9,6 +36,13 @@ async function chiamataApi(percorso, opzioni = {}) {
     if (token) headers["Authorization"] = `Bearer ${token}`;
 
     const risposta = await fetch(`${BASE_URL}${percorso}`, { ...opzioni, headers });
+
+    // Se 401 e primo tentativo, prova a rinnovare il token
+    if (risposta.status === 401 && tentativo === 1) {
+        const ok = await tentaRefresh();
+        if (ok) return chiamataApi(percorso, opzioni, 2);
+    }
+
     if (!risposta.ok) throw new Error((await risposta.json()).errore);
     return risposta.json();
 }
@@ -41,5 +75,12 @@ export async function login(email, password) {
     return chiamataApi("/auth/login", {
         method: "POST",
         body: JSON.stringify({ email, password }),
+    });
+}
+
+export async function logout(refreshToken) {
+    return chiamataApi("/auth/logout", {
+        method: "POST",
+        body: JSON.stringify({ refreshToken }),
     });
 }
