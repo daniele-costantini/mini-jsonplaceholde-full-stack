@@ -78,6 +78,36 @@ navBottoni.commenti.addEventListener("click", async () => {
 });
 
 // ============================================================
+// Login
+// ============================================================
+document.getElementById("form-login").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("login-email").value;
+    const password = document.getElementById("login-password").value;
+    try {
+        const {token, utente} = await api.login(email, password);
+        localStorage.setItem("token", token);
+        localStorage.setItem("utente", JSON.stringify(utente));
+        aggiornaStatoLogin();
+    } catch (errore) {
+        alert("Login fallito: " + errore.message);
+    }
+});
+
+document.getElementById("btn-logout").addEventListener("click", logout);
+
+function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("utente");
+    aggiornaStatoLogin();
+}
+
+function aggiornaStatoLogin() {
+    const utente = JSON.parse(localStorage.getItem("utente") || "null");
+    document.getElementById("stato-login").textContent = utente ? `Loggato come ${utente.nome} ` : "Non sei autenticato"; 
+}
+
+// ============================================================
 // Statistiche
 // ============================================================
 async function aggiornaStatistiche() {
@@ -330,5 +360,6 @@ document.getElementById("ricerca-utenti").addEventListener("input", (e) => {
 document.getElementById("btn-annulla-modifica").addEventListener("click", resetFormUtente);
 
 // Avvio
+aggiornaStatoLogin();
 aggiornaStatistiche();
 caricaUtenti();

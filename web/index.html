@@ -27,6 +27,7 @@
             <button id="nav-utenti" class="attivo">Utenti</button>
             <button id="nav-post">Post</button>
             <button id="nav-commenti">Commenti</button>
+            <button id="btn-logout">Logout</button>
         </nav>
 
         <!-- ==================================================
@@ -34,6 +35,19 @@
              ================================================== -->
 
         <div id="statistiche"></div>
+
+        <!-- ==================================================
+             Sezione Login
+             ================================================== -->
+        <section id="sezione-login">
+            <h2>Login</h2>
+            <form id="form-login">
+                <input type="email" id="login-email" placeholder="Email" required>
+                <input type="password" id="login-password" placeholder="Password" required>
+                <button type="submit">Accedi</button>
+            </form>
+            <p id="stato-login">Non sei autenticato</p>
+        </section>
 
         <!-- ==================================================
              Sezione Utenti

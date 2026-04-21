@@ -18,34 +18,29 @@ import pool from "../connessione.js";
 
 /**
  * Restituisce tutti gli utenti. Se viene passata una città, filtra per quella.
- *
- * SQL senza filtro:  SELECT * FROM utenti
- * SQL con filtro:    SELECT * FROM utenti WHERE LOWER(citta) = LOWER(?)
  */
 export async function trovaUtenti(citta) {
     if (citta) {
         const [righe] = await pool.query(
-            "SELECT id, nome, email, codiceFiscale, sesso, dataNascita, telefono, citta FROM utenti WHERE LOWER(citta) = LOWER(?)",
+            "SELECT id, nome, email, codiceFiscale, sesso, dataNascita, telefono, citta, ruolo FROM utenti WHERE LOWER(citta) = LOWER(?)",
             [citta]
         );
         return righe;
     }
 
-    const [righe] = await pool.query("SELECT id, nome, email, codiceFiscale, sesso, dataNascita, telefono, citta FROM utenti");
+    const [righe] = await pool.query(
+        "SELECT id, nome, email, codiceFiscale, sesso, dataNascita, telefono, citta, ruolo FROM utenti"
+    );
     return righe;
 }
-
 
 /**
  * Cerca un singolo utente per ID.
  * Restituisce l'oggetto utente, oppure undefined se non esiste.
- *
- * SQL: SELECT * FROM utenti WHERE id = ?
  */
-
 export async function trovaUtentePerId(id) {
     const [righe] = await pool.query(
-        "SELECT id, nome, email, codiceFiscale, sesso, dataNascita, telefono, citta FROM utenti WHERE id = ?",
+        "SELECT id, nome, email, codiceFiscale, sesso, dataNascita, telefono, citta, ruolo FROM utenti WHERE id = ?",
         [id]
     );
     return righe[0];
@@ -66,15 +61,11 @@ export async function trovaUtentePerEmail(email) {
 /**
  * Crea un nuovo utente nel database.
  * MySQL genera l'id automaticamente grazie ad AUTO_INCREMENT.
- *
- * SQL: INSERT INTO utenti (nome, email, citta) VALUES (?, ?, ?)
  */
-
 export async function creaUtente({ nome, email, citta, codiceFiscale, sesso, dataNascita, telefono, password }) {
     const hash = await bcrypt.hash(password, 10);
-    
     const dataFormattata = dataNascita ? new Date(dataNascita).toISOString().split("T")[0] : null;
-    
+
     const [risultato] = await pool.query(
         "INSERT INTO utenti (nome, email, citta, codiceFiscale, sesso, dataNascita, telefono, password) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
         [nome, email, citta || "", codiceFiscale, sesso, dataFormattata, telefono || null, hash]
@@ -89,24 +80,20 @@ export async function creaUtente({ nome, email, citta, codiceFiscale, sesso, dat
 /**
  * Sostituisce completamente un utente (PUT).
  * Restituisce l'utente aggiornato, oppure null se non esiste.
- *
- * SQL: UPDATE utenti SET nome = ?, email = ?, citta = ? WHERE id = ?
  */
-export async function sostituisciUtente(id, { nome, email, citta, codiceFiscale, sesso, dataNascita , telefono }) {
+export async function sostituisciUtente(id, { nome, email, citta, codiceFiscale, sesso, dataNascita, telefono }) {
     const [risultato] = await pool.query(
         "UPDATE utenti SET nome = ?, email = ?, citta = ?, codiceFiscale = ?, sesso = ?, dataNascita = ?, telefono = ? WHERE id = ?",
         [nome, email, citta || "", codiceFiscale, sesso, dataNascita || null, telefono || null, id]
     );
 
     if (risultato.affectedRows === 0) return null;
-    return { id, nome, email, citta: citta || "", codiceFiscale, sesso, dataNascita: dataNascita || null, telefono: telefono || null };
+    return trovaUtentePerId(id);
 }
 
 /**
  * Aggiorna parzialmente un utente (PATCH).
  * Costruisce la query SQL dinamicamente solo con i campi presenti.
- *
- * SQL dinamico: UPDATE utenti SET <campo> = ?, ... WHERE id = ?
  */
 export async function aggiornaUtente(id, dati) {
     const campiPermessi = ["nome", "email", "citta", "codiceFiscale", "sesso", "dataNascita", "telefono"];
@@ -138,8 +125,6 @@ export async function aggiornaUtente(id, dati) {
 /**
  * Elimina un utente per ID.
  * Restituisce l'utente eliminato, oppure null se non esisteva.
- *
- * SQL: DELETE FROM utenti WHERE id = ?
  */
 export async function eliminaUtente(id) {
     const utente = await trovaUtentePerId(id);

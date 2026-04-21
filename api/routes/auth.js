@@ -12,10 +12,9 @@ router.post("/registrazione", async (req, res) => {
         if(!nome || !email || !codiceFiscale || !sesso) {
             return res.status(400).json({errore: "I campi nome, email, codiceFiscale e sesso sono obbligatori"})
         }
-          if (codiceFiscale.length !== 16) {
+        if (codiceFiscale.length !== 16) {
             return res.status(400).json({ errore: "Il codice fiscale deve essere di 16 caratteri." });
         }
-
         if (!password || password.length < 8) {
             return res.status(400).json({ errore: "La password è obbligatoria e deve essere di almeno 8 caratteri." });
         }
@@ -23,12 +22,12 @@ router.post("/registrazione", async (req, res) => {
         const utente = await creaUtente({ nome, email, citta, codiceFiscale, sesso, dataNascita, telefono, password });
 
         const token = jwt.sign(
-            { id: utente.id, email: utente.email },
+            { id: utente.id, email: utente.email, ruolo: utente.ruolo },
             process.env.JWT_SECRET,
             { expiresIn: process.env.JWT_EXPIRES_IN }
         );
 
-        res.status(201).json({ token, utente: {id: utente.id, nome: utente.nome, email: utente.email} });
+        res.status(201).json({ token, utente: { id: utente.id, nome: utente.nome, email: utente.email, ruolo: utente.ruolo } });
     } catch (errore) {
         if (errore.code === "ER_DUP_ENTRY") {
             return res.status(409).json({errore: "Email già registrata."});
@@ -53,12 +52,12 @@ router.post("/login", async (req, res) => {
         if (!valida) return res.status(401).json({errore: "Credenziali non valide"});
 
         const token = jwt.sign(
-            {id: utente.id, email: utente.email},
+            { id: utente.id, email: utente.email, ruolo: utente.ruolo },
             process.env.JWT_SECRET,
-            {expiresIn: process.env.JWT_EXPIRES_IN}
+            { expiresIn: process.env.JWT_EXPIRES_IN }
         );
 
-        res.json({token, utente: {id: utente.id, nome: utente.nome, email: utente.email}});
+        res.json({ token, utente: { id: utente.id, nome: utente.nome, email: utente.email, ruolo: utente.ruolo } });
     } catch (errore) {
         console.error("Errore POST /api/auth/login:", errore);
         res.status(500).json({errore: "Errore interno del server"});

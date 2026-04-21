@@ -21,6 +21,7 @@ id            INT NOT NULL AUTO_INCREMENT,
     citta         VARCHAR(100) NOT NULL DEFAULT '',
     password VARCHAR(255) NOT NULL,
     creatoIl TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    ruolo ENUM('utente', 'admin') NOT NULL DEFAULT 'utente',
     PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

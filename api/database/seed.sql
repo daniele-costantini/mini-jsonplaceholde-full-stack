@@ -3,12 +3,12 @@
 -- Inserisce gli stessi dati che avevamo nel vecchio database.js.
 -- Viene eseguito automaticamente da Docker al primo avvio.
 
-INSERT INTO utenti (id, nome, email, codiceFiscale, sesso, dataNascita, telefono, citta, password) VALUES
-(1, 'Mario Rossi', 'mario@email.com', 'RSSMRA80A01H501U', 'M', '1980-01-01', '+39 333 1234567', 'Roma', '$2b$10$gpelApKHRIVsx9Zx2z9OB.l/ysrCb.6/XOkgg89j3xjR5.9mQoYH2'),
-(2, 'Luigi Verdi', 'luigi@email.com', 'VRDLGU81A01F205X', 'M', '1981-01-01', '+39 347 1122334', 'Milano', '$2b$10$gpelApKHRIVsx9Zx2z9OB.l/ysrCb.6/XOkgg89j3xjR5.9mQoYH2'),
-(3, 'Peach Bianchi', 'peach@email.com', 'BNCGRL90P41F839O', 'F', '1990-09-20', '+39 335 9988776', 'Napoli', '$2b$10$gpelApKHRIVsx9Zx2z9OB.l/ysrCb.6/XOkgg89j3xjR5.9mQoYH2'),
-(4, 'Toad Gialli', 'toad@email.com', 'GLLTDO95T10L219I', 'Altro', '1995-12-10', NULL, 'Torino', '$2b$10$gpelApKHRIVsx9Zx2z9OB.l/ysrCb.6/XOkgg89j3xjR5.9mQoYH2'),
-(5, 'Bowser Neri', 'bowser@email.com', 'NREBWS75M15H501E', 'M', '1975-08-15', '+39 06 123456', 'Firenze', '$2b$10$gpelApKHRIVsx9Zx2z9OB.l/ysrCb.6/XOkgg89j3xjR5.9mQoYH2');
+INSERT INTO utenti (id, nome, email, codiceFiscale, sesso, dataNascita, telefono, citta, password, ruolo) VALUES
+(1, 'Mario Rossi', 'mario@email.com', 'RSSMRA80A01H501U', 'M', '1980-01-01', '+39 333 1234567', 'Roma', '$2b$10$gpelApKHRIVsx9Zx2z9OB.l/ysrCb.6/XOkgg89j3xjR5.9mQoYH2', 'admin'),
+(2, 'Luigi Verdi', 'luigi@email.com', 'VRDLGU81A01F205X', 'M', '1981-01-01', '+39 347 1122334', 'Milano', '$2b$10$gpelApKHRIVsx9Zx2z9OB.l/ysrCb.6/XOkgg89j3xjR5.9mQoYH2', 'utente'),
+(3, 'Peach Bianchi', 'peach@email.com', 'BNCGRL90P41F839O', 'F', '1990-09-20', '+39 335 9988776', 'Napoli', '$2b$10$gpelApKHRIVsx9Zx2z9OB.l/ysrCb.6/XOkgg89j3xjR5.9mQoYH2', 'utente'),
+(4, 'Toad Gialli', 'toad@email.com', 'GLLTDO95T10L219I', 'Altro', '1995-12-10', NULL, 'Torino', '$2b$10$gpelApKHRIVsx9Zx2z9OB.l/ysrCb.6/XOkgg89j3xjR5.9mQoYH2', 'utente'),
+(5, 'Bowser Neri', 'bowser@email.com', 'NREBWS75M15H501E', 'M', '1975-08-15', '+39 06 123456', 'Firenze', '$2b$10$gpelApKHRIVsx9Zx2z9OB.l/ysrCb.6/XOkgg89j3xjR5.9mQoYH2', 'utente');
 
 INSERT INTO post (id, userId, titolo, corpo) VALUES
     (1, 1, 'Il mio primo post',          'Ciao a tutti! Questo è il mio primo post sulla piattaforma.'),
