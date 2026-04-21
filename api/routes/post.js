@@ -8,17 +8,15 @@ import {
 
 const router = Router();
 
-// GET /api/post — Lista tutti i post (CON PAGINAZIONE)
+// GET /api/post — pubblica
 router.get("/", async (req, res) => {
     try {
         const { userId, pagina = 1, limite = 3 } = req.query;
-        
         const risultato = await trovaPost(
             userId ? parseInt(userId) : undefined,
             parseInt(pagina),
             parseInt(limite)
         );
-        
         res.json(risultato);
     } catch (errore) {
         console.error("Errore GET /api/post:", errore);
@@ -26,7 +24,7 @@ router.get("/", async (req, res) => {
     }
 });
 
-// GET /api/post/:id
+// GET /api/post/:id — pubblica
 router.get("/:id", async (req, res) => {
     try {
         const id = parseInt(req.params.id);
@@ -39,8 +37,8 @@ router.get("/:id", async (req, res) => {
     }
 });
 
-// POST /api/post
-router.post("/", async (req, res) => {
+// POST /api/post — protetta
+router.post("/", richiediAutenticazione, async (req, res) => {
     try {
         const { userId, titolo, corpo } = req.body;
         if (!userId || !titolo || !corpo) {
@@ -54,13 +52,8 @@ router.post("/", async (req, res) => {
     }
 });
 
-router.post("/", richiediAutenticazione, async (req, res) => { ... });
-router.put("/:id", richiediAutenticazione, async (req, res) => { ... });
-router.patch("/:id", richiediAutenticazione, async (req, res) => { ... });
-router.delete("/:id", richiediAutenticazione, async (req, res) => { ... });
-    
-// PUT /api/post/:id
-router.put("/:id", async (req, res) => {
+// PUT /api/post/:id — protetta
+router.put("/:id", richiediAutenticazione, async (req, res) => {
     try {
         const id = parseInt(req.params.id);
         const { userId, titolo, corpo } = req.body;
@@ -76,8 +69,8 @@ router.put("/:id", async (req, res) => {
     }
 });
 
-// PATCH /api/post/:id
-router.patch("/:id", async (req, res) => {
+// PATCH /api/post/:id — protetta
+router.patch("/:id", richiediAutenticazione, async (req, res) => {
     try {
         const id = parseInt(req.params.id);
         const { userId, titolo, corpo } = req.body;
@@ -90,8 +83,8 @@ router.patch("/:id", async (req, res) => {
     }
 });
 
-// DELETE /api/post/:id
-router.delete("/:id", async (req, res) => {
+// DELETE /api/post/:id — protetta
+router.delete("/:id", richiediAutenticazione, async (req, res) => {
     try {
         const id = parseInt(req.params.id);
         const rimosso = await eliminaPost(id);
