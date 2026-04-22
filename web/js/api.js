@@ -12,15 +12,14 @@ async function tentaRefresh() {
         });
 
         if (!risposta.ok) {
-            // Refresh token scaduto o non valido: forza il logout
-            localStorage.removeItem("token");
+            localStorage.removeItem("accessToken");
             localStorage.removeItem("refreshToken");
             localStorage.removeItem("utente");
             return false;
         }
 
         const { accessToken } = await risposta.json();
-        localStorage.setItem("token", accessToken);
+        localStorage.setItem("accessToken", accessToken);
         return true;
     } catch {
         return false;
@@ -28,7 +27,7 @@ async function tentaRefresh() {
 }
 
 async function chiamataApi(percorso, opzioni = {}, tentativo = 1) {
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("accessToken");
     const headers = {
         "Content-Type": "application/json",
         ...opzioni.headers,
@@ -37,7 +36,6 @@ async function chiamataApi(percorso, opzioni = {}, tentativo = 1) {
 
     const risposta = await fetch(`${BASE_URL}${percorso}`, { ...opzioni, headers });
 
-    // Se 401 e primo tentativo, prova a rinnovare il token
     if (risposta.status === 401 && tentativo === 1) {
         const ok = await tentaRefresh();
         if (ok) return chiamataApi(percorso, opzioni, 2);

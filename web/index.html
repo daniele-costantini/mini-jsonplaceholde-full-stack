@@ -8,9 +8,6 @@
 </head>
 <body>
 
-    <!-- ======================================================
-         Header
-         ====================================================== -->
     <header>
         <div class="contenitore">
             <h1>Mini JSONPlaceholder</h1>
@@ -20,9 +17,6 @@
 
     <div class="contenitore">
 
-        <!-- ==================================================
-             Navigazione
-             ================================================== -->
         <nav>
             <button id="nav-utenti" class="attivo">Utenti</button>
             <button id="nav-post">Post</button>
@@ -30,15 +24,8 @@
             <button id="btn-logout">Logout</button>
         </nav>
 
-        <!-- ==================================================
-             Statistiche
-             ================================================== -->
-
         <div id="statistiche"></div>
 
-        <!-- ==================================================
-             Sezione Login
-             ================================================== -->
         <section id="sezione-login">
             <h2>Login</h2>
             <form id="form-login">
@@ -49,9 +36,6 @@
             <p id="stato-login">Non sei autenticato</p>
         </section>
 
-        <!-- ==================================================
-             Sezione Utenti
-             ================================================== -->
         <section id="sezione-utenti">
             <h2>Utenti</h2>
 
@@ -59,6 +43,7 @@
                 <h3 id="titolo-form-utente">👤 Nuovo Utente</h3>
                 <input type="text" id="utente-nome" placeholder="Nome" required>
                 <input type="email" id="utente-email" placeholder="Email" required>
+                <input type="password" id="utente-password" placeholder="Password (min 8 caratteri)" minlength="8">
                 <input type="text" id="utente-citta" placeholder="Città">
                 <input type="text" 
                     id="utente-cf" 
@@ -80,14 +65,11 @@
                     <button type="submit" id="btn-utente-submit">Crea Utente</button>
                 </div>
             </form>
-            
+
             <input type="text" id="ricerca-utenti" placeholder="Cerca utenti...">
             <div id="lista-utenti"></div>
         </section>
 
-        <!-- ==================================================
-             Sezione Post
-             ================================================== -->
         <section id="sezione-post" class="nascosta">
             <div id="breadcrumb-post" class="breadcrumb"></div>
             <h2 id="titolo-post">Post</h2>
@@ -111,9 +93,6 @@
             </div>
         </section>
 
-        <!-- ==================================================
-             Sezione Commenti
-             ================================================== -->
         <section id="sezione-commenti" class="nascosta">
             <div id="breadcrumb-commenti" class="breadcrumb"></div>
             <h2 id="titolo-commenti">Commenti</h2>

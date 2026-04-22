@@ -4,8 +4,8 @@ import * as ui from "./ui.js";
 // ============================================================
 // Stato dell'Applicazione
 // ============================================================
-let utenteSelezionato = null; // Memorizza { id, nome }
-let postSelezionato = null;   // Memorizza { id, titolo }
+let utenteSelezionato = null;
+let postSelezionato = null;
 let utenteInModifica = null;
 let paginaCorrente = 1;
 const LIMITE = 3;
@@ -53,14 +53,14 @@ function mostraSezione(nome) {
 
 navBottoni.utenti.addEventListener("click", async () => {
     utenteSelezionato = null;
-    paginaCorrente = 1; // Reset pagina
+    paginaCorrente = 1;
     mostraSezione("utenti");
     await caricaUtenti();
 });
 
 navBottoni.post.addEventListener("click", async () => {
     utenteSelezionato = null;
-    paginaCorrente = 1; 
+    paginaCorrente = 1;
     breadcrumbs.post.innerHTML = "";
     titoli.post.textContent = "Post";
     document.getElementById("post-userId").value = "";
@@ -85,10 +85,12 @@ document.getElementById("form-login").addEventListener("submit", async (e) => {
     const email = document.getElementById("login-email").value;
     const password = document.getElementById("login-password").value;
     try {
-        const {token, utente} = await api.login(email, password);
-        localStorage.setItem("token", token);
+        const { accessToken, refreshToken, utente } = await api.login(email, password);
+        localStorage.setItem("accessToken", accessToken);
+        localStorage.setItem("refreshToken", refreshToken);
         localStorage.setItem("utente", JSON.stringify(utente));
         aggiornaStatoLogin();
+        await caricaUtenti();
     } catch (errore) {
         alert("Login fallito: " + errore.message);
     }
@@ -96,10 +98,16 @@ document.getElementById("form-login").addEventListener("submit", async (e) => {
 
 document.getElementById("btn-logout").addEventListener("click", logout);
 
-function logout() {
-    localStorage.removeItem("token");
+async function logout() {
+    const refreshToken = localStorage.getItem("refreshToken");
+    try {
+        if (refreshToken) await api.logout(refreshToken);
+    } catch (_) {}
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
     localStorage.removeItem("utente");
     aggiornaStatoLogin();
+    await caricaUtenti();
 }
 
 function getUtenteLoggato() {
@@ -108,8 +116,10 @@ function getUtenteLoggato() {
 }
 
 function aggiornaStatoLogin() {
-    const utente = JSON.parse(localStorage.getItem("utente") || "null");
-    document.getElementById("stato-login").textContent = utente ? `Loggato come ${utente.nome} ` : "Non sei autenticato"; 
+    const utente = getUtenteLoggato();
+    document.getElementById("stato-login").textContent = utente
+        ? `Loggato come ${utente.nome}`
+        : "Non sei autenticato";
     document.getElementById("form-utente").style.display = utente?.ruolo === "admin" ? "" : "none";
 }
 
@@ -123,11 +133,7 @@ async function aggiornaStatistiche() {
             api.ottieniPost(),
             api.ottieniCommenti()
         ]);
-        // Nota: ottieniPost ora restituisce { dati, meta }. Se ti serve solo il conteggio totale, 
-        // nel backend dovresti avere una rotta separata, altrimenti così conterà solo quelli in pagina.
-        // Per semplicità qui lasciamo così o usiamo il meta.pagine se lo modifichi.
-        const numPost = post.meta ? (post.meta.pagine * LIMITE) : post.length || 0; // Approssimazione per non rompere il tuo codice
-        
+        const numPost = post.meta ? (post.meta.pagine * LIMITE) : post.length || 0;
         document.getElementById("statistiche").textContent =
             `Utenti: ${utenti.length} | Post: ~${numPost} | Commenti: ${commenti.length}`;
     } catch (err) {
@@ -142,6 +148,7 @@ function compilaFormUtente(utente) {
     utenteInModifica = utente;
     document.getElementById("utente-nome").value = utente.nome;
     document.getElementById("utente-email").value = utente.email;
+    document.getElementById("utente-password").value = "";  // non precompilare mai la password
     document.getElementById("utente-citta").value = utente.citta || "";
     document.getElementById("utente-cf").value = utente.codiceFiscale || "";
     document.getElementById("utente-sesso").value = utente.sesso || "";
@@ -173,6 +180,10 @@ document.getElementById("form-utente").addEventListener("submit", async (e) => {
         dataNascita: document.getElementById("utente-nascita").value || null,
         telefono: document.getElementById("utente-tel").value.trim()
     };
+
+    // Includi la password solo se compilata (in modifica può essere lasciata vuota)
+    const password = document.getElementById("utente-password").value;
+    if (password) dati.password = password;
 
     try {
         if (utenteInModifica) {
@@ -206,15 +217,11 @@ async function caricaUtenti() {
 
 async function caricaPost(userId = utenteSelezionato?.id) {
     try {
-        console.log(`Caricamento post - Pagina: ${paginaCorrente}, Utente: ${userId}`);
-
         const risultato = await api.ottieniPost(userId, paginaCorrente, LIMITE);
-        
         ui.mostraPost(risultato.dati, liste.post, {
             onVediCommenti: vediCommentiDiPost,
             onElimina: eliminaPost,
         }, getUtenteLoggato());
-
         aggiornaBottoniPaginazione(risultato.meta);
     } catch (err) {
         ui.mostraErrore(err.message, liste.post);
@@ -255,10 +262,10 @@ async function caricaCommenti(postId = postSelezionato?.id) {
 }
 
 // ============================================================
-// Drill-down (Navigazione Gerarchica)
+// Drill-down
 // ============================================================
 async function vediPostDiUtente(utente) {
-    paginaCorrente = 1; 
+    paginaCorrente = 1;
     utenteSelezionato = { id: utente.id, nome: utente.nome };
     titoli.post.textContent = `Post di ${utente.nome}`;
     breadcrumbs.post.innerHTML = `<a id="torna-utenti" style="cursor:pointer; color:blue; text-decoration:underline;">Utenti</a> &rarr; Post di ${utente.nome}`;
@@ -321,9 +328,8 @@ async function eliminaCommento(id) {
 // ============================================================
 document.getElementById("form-post").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const inputId = document.getElementById("post-userId").value;
     const dati = {
-        userId: parseInt(inputId),
+        userId: parseInt(document.getElementById("post-userId").value),
         titolo: document.getElementById("post-titolo").value.trim(),
         corpo: document.getElementById("post-corpo").value.trim()
     };
@@ -337,9 +343,8 @@ document.getElementById("form-post").addEventListener("submit", async (e) => {
 
 document.getElementById("form-commento").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const inputId = document.getElementById("commento-postId").value;
     const dati = {
-        postId: parseInt(inputId),
+        postId: parseInt(document.getElementById("commento-postId").value),
         nome: document.getElementById("commento-nome").value.trim(),
         email: document.getElementById("commento-email").value.trim(),
         corpo: document.getElementById("commento-corpo").value.trim()
