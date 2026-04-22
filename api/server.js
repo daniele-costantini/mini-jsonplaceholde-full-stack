@@ -8,6 +8,8 @@ import routeUtenti from "./routes/utenti.js";
 import routePost from "./routes/post.js";
 import routeCommenti from "./routes/commenti.js";
 import authRouter from "./routes/auth.js";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 
 const app = express();
 const PORT = 3000;
@@ -16,15 +18,32 @@ const PORT = 3000;
 // Middleware globali
 // ============================================================
 
-// Permette le richieste cross-origin (necessario per il frontend su porta diversa)
-app.use(cors());
+// 1. Helmet: imposta header HTTP di sicurezza (va PRIMA di tutto il resto)
+app.use(helmet());
 
-// Parsa automaticamente il body JSON delle richieste
+// 2. CORS: solo il frontend autorizzato può chiamare l'API
+//    CORS_ORIGIN è definito in .env (es. http://localhost:8080)
+app.use(cors({
+    origin: process.env.CORS_ORIGIN,
+    credentials: true,
+}));
+
+// 3. Rate limiter: applicato PRIMA di express.json() e delle route
+//    così richieste in eccesso vengono bloccate immediatamente
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,           // finestra di 15 minuti
+    max: 5,                              // max 5 tentativi per IP
+    message: { errore: "Troppi tentativi, riprova tra 15 minuti" },
+});
+app.use("/api/auth/login", loginLimiter);
+
+// 4. Body parser JSON
 app.use(express.json());
 
+// 5. Router autenticazione
 app.use("/api/auth", authRouter);
 
-// Mini logger: stampa ogni richiesta nel terminale
+// 6. Mini logger: stampa ogni richiesta nel terminale
 app.use((req, res, next) => {
     const ora = new Date().toLocaleTimeString("it-IT");
     console.log(`[${ora}] ${req.method} ${req.url}`);
@@ -34,16 +53,6 @@ app.use((req, res, next) => {
 // ============================================================
 // Montaggio delle route
 // ============================================================
-
-// Ogni file in routes/ gestisce un gruppo di endpoint.
-// app.use("/prefisso", router) dice a Express:
-//   "tutte le route definite in questo router partono da /prefisso"
-//
-// Quindi se in utenti.js definiamo router.get("/", ...)
-// l'endpoint completo sarà GET /api/utenti
-//
-// E se definiamo router.get("/:id", ...)
-// l'endpoint completo sarà GET /api/utenti/:id
 
 app.use("/api/utenti", routeUtenti);
 app.use("/api/post", routePost);
