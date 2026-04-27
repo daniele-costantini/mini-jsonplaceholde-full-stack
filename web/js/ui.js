@@ -31,6 +31,10 @@ export function mostraUtenti(utenti, contenitore, callbacks, utenteLoggato) {
     const isAdmin = utenteLoggato?.ruolo === "admin";
 
     utenti.forEach(utente => {
+        const isProprietario = utenteLoggato?.id === utente.id;
+        const puoModificare = isAdmin || isProprietario;
+        const puoEliminare = isAdmin || isProprietario;
+
         const card = document.createElement("div");
         card.className = "card";
         card.innerHTML = `
@@ -46,9 +50,9 @@ export function mostraUtenti(utenti, contenitore, callbacks, utenteLoggato) {
                 <p><strong>Telefono:</strong> ${utente.telefono || '-'} </p>
             </div>
             <div class="card-actions">
-                <button class="btn-secondario" data-azione="modifica">Modifica</button>
+                ${puoModificare ? `<button class="btn-secondario" data-azione="modifica">Modifica</button>` : ""}
                 <button class="btn-primario" data-azione="vedi-post">Vedi Post</button>
-                ${isAdmin ? `<button class="btn-pericolo" data-azione="elimina">Elimina</button>` : ""}
+                ${puoEliminare ? `<button class="btn-pericolo" data-azione="elimina">Elimina</button>` : ""}
             </div>
         `;
 

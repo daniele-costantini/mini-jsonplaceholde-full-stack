@@ -7,6 +7,17 @@ import { richiediAutenticazione, richiediRuolo } from "../middleware/autenticazi
 
 const router = Router();
 
+// Middleware: consente l'accesso solo al proprietario dell'account o a un admin
+function richiediProprietarioOAdmin(req, res, next) {
+    const idRichiesto = parseInt(req.params.id);
+    const { id: idLoggato, ruolo } = req.utente;
+
+    if (ruolo === "admin" || idLoggato === idRichiesto) {
+        return next();
+    }
+    return res.status(403).json({ errore: "Non sei autorizzato a modificare questo utente." });
+}
+
 // GET — pubblica
 router.get("/", async (req, res) => {
     try {
@@ -53,8 +64,8 @@ router.post("/", async (req, res) => {
     }
 });
 
-// PUT — protetta
-router.put("/:id", richiediAutenticazione, async (req, res) => {
+// PUT — protetta: solo il proprietario o un admin
+router.put("/:id", richiediAutenticazione, richiediProprietarioOAdmin, async (req, res) => {
     try {
         const id = parseInt(req.params.id);
         const { nome, email, citta, codiceFiscale, sesso, dataNascita, telefono } = req.body;
@@ -70,8 +81,8 @@ router.put("/:id", richiediAutenticazione, async (req, res) => {
     }
 });
 
-// PATCH — protetta
-router.patch("/:id", richiediAutenticazione, async (req, res) => {
+// PATCH — protetta: solo il proprietario o un admin
+router.patch("/:id", richiediAutenticazione, richiediProprietarioOAdmin, async (req, res) => {
     try {
         const id = parseInt(req.params.id);
         const { nome, email, citta, codiceFiscale, sesso, dataNascita, telefono } = req.body;
@@ -84,8 +95,8 @@ router.patch("/:id", richiediAutenticazione, async (req, res) => {
     }
 });
 
-// DELETE — protetta, solo admin
-router.delete("/:id", richiediAutenticazione, richiediRuolo("admin"), async (req, res) => {
+// DELETE — protetta: solo il proprietario o un admin
+router.delete("/:id", richiediAutenticazione, richiediProprietarioOAdmin, async (req, res) => {
     try {
         const id = parseInt(req.params.id);
         const rimosso = await eliminaUtente(id);

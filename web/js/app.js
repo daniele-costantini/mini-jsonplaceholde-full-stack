@@ -120,7 +120,7 @@ function aggiornaStatoLogin() {
     document.getElementById("stato-login").textContent = utente
         ? `Loggato come ${utente.nome}`
         : "Non sei autenticato";
-    document.getElementById("form-utente").style.display = utente?.ruolo === "admin" ? "" : "none";
+    document.getElementById("form-utente").style.display = utente ? "" : "none";
 }
 
 // ============================================================
@@ -133,9 +133,9 @@ async function aggiornaStatistiche() {
             api.ottieniPost(),
             api.ottieniCommenti()
         ]);
-        const numPost = post.meta ? (post.meta.pagine * LIMITE) : post.length || 0;
+        const numPost = post.meta ? post.meta.totale : post.length || 0;
         document.getElementById("statistiche").textContent =
-            `Utenti: ${utenti.length} | Post: ~${numPost} | Commenti: ${commenti.length}`;
+            `Utenti: ${utenti.length} | Post: ${numPost} | Commenti: ${commenti.length}`;
     } catch (err) {
         console.error("aggiornaStatistiche:", err);
     }
@@ -187,7 +187,14 @@ document.getElementById("form-utente").addEventListener("submit", async (e) => {
 
     try {
         if (utenteInModifica) {
-            await api.aggiornaUtente(utenteInModifica.id, dati);
+            const aggiornato = await api.aggiornaUtente(utenteInModifica.id, dati);
+
+            // Se l'utente ha modificato se stesso, aggiorna i dati in localStorage
+            const utenteLoggato = getUtenteLoggato();
+            if (utenteLoggato && utenteLoggato.id === utenteInModifica.id) {
+                localStorage.setItem("utente", JSON.stringify({ ...utenteLoggato, ...aggiornato }));
+                aggiornaStatoLogin();
+            }
         } else {
             await api.creaUtente(dati);
         }
@@ -302,6 +309,14 @@ async function eliminaUtente(id) {
     if (!confirm("Sei sicuro?")) return;
     try {
         await api.eliminaUtente(id);
+
+        // Se l'utente ha eliminato se stesso, esegui logout automatico
+        const utenteLoggato = getUtenteLoggato();
+        if (utenteLoggato && utenteLoggato.id === id) {
+            await logout();
+            return;
+        }
+
         await caricaUtenti();
         await aggiornaStatistiche();
     } catch (err) { ui.mostraErrore(err.message, liste.utenti); }
