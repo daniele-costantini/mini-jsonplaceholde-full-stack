@@ -1,0 +1,17 @@
+{
+  "date": "2026-05-11T14:40:45.809Z",
+  "preset": "nitro-dev",
+  "framework": {
+    "name": "nuxt",
+    "version": "3.12.4"
+  },
+  "versions": {
+    "nitro": "2.13.4"
+  },
+  "dev": {
+    "pid": 22004,
+    "workerAddress": {
+      "socketPath": "\\\\.\\pipe\\nitro-worker-22004-7-8-8043.sock"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "pid": 2760,
+  "startedAt": 1778507038747,
+  "command": "dev",
+  "cwd": "C:/Users/daniele.costantini_a/mini-jsonplaceholde-full-stack/web",
+  "port": 8080,
+  "hostname": "::1",
+  "url": "http://[::1]:8080"
+}

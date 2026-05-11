@@ -16,8 +16,8 @@ const pool = mysql.createPool({
     password: process.env.DB_PASSWORD || "password123",
     database: process.env.DB_NAME || "mini_jsonplaceholder",
 
-    // Numero massimo di connessioni simultanee nel pool
     connectionLimit: 10,
+    connectTimeout: 5000,   // 5 secondi — fallisce subito se MySQL non è raggiungibile
 });
 
 export default pool;

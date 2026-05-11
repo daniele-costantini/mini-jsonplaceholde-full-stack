@@ -148,7 +148,7 @@ function compilaFormUtente(utente) {
     utenteInModifica = utente;
     document.getElementById("utente-nome").value = utente.nome;
     document.getElementById("utente-email").value = utente.email;
-    document.getElementById("utente-password").value = "";  // non precompilare mai la password
+    document.getElementById("utente-password").value = "";  
     document.getElementById("utente-citta").value = utente.citta || "";
     document.getElementById("utente-cf").value = utente.codiceFiscale || "";
     document.getElementById("utente-sesso").value = utente.sesso || "";
@@ -181,7 +181,6 @@ document.getElementById("form-utente").addEventListener("submit", async (e) => {
         telefono: document.getElementById("utente-tel").value.trim()
     };
 
-    // Includi la password solo se compilata (in modifica può essere lasciata vuota)
     const password = document.getElementById("utente-password").value;
     if (password) dati.password = password;
 
@@ -189,7 +188,6 @@ document.getElementById("form-utente").addEventListener("submit", async (e) => {
         if (utenteInModifica) {
             const aggiornato = await api.aggiornaUtente(utenteInModifica.id, dati);
 
-            // Se l'utente ha modificato se stesso, aggiorna i dati in localStorage
             const utenteLoggato = getUtenteLoggato();
             if (utenteLoggato && utenteLoggato.id === utenteInModifica.id) {
                 localStorage.setItem("utente", JSON.stringify({ ...utenteLoggato, ...aggiornato }));
@@ -310,7 +308,6 @@ async function eliminaUtente(id) {
     try {
         await api.eliminaUtente(id);
 
-        // Se l'utente ha eliminato se stesso, esegui logout automatico
         const utenteLoggato = getUtenteLoggato();
         if (utenteLoggato && utenteLoggato.id === id) {
             await logout();

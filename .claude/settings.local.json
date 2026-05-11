@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(npx nuxt *)",
+      "Bash(Start-Sleep -Seconds 15)",
+      "Bash(Get-Content \"C:\\\\Users\\\\DANIEL~1.COS\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-daniele-costantini-a-mini-jsonplaceholde-full-stack\\\\1690fd96-4def-4db2-92a5-a54029671010\\\\tasks\\\\b6nhbhkvf.output\" -Tail 30)"
+    ]
+  }
+}
